@@ -167,6 +167,16 @@
   .big { font-size: 60px; font-weight: 900; text-align: center; letter-spacing: 4px; margin: 0; }
   .rkEdit { margin-top: 8px; }
   .wsBox { width: min(620px, 96vw); }
+  .kbBtn { margin-left: 10px; font-size: 12px; text-transform: none; letter-spacing: 0; vertical-align: middle; }
+  .kbHint { font-size: 13px; opacity: .8; margin: 4px 0 10px; line-height: 1.45; }
+  #kbList { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 14px; }
+  .kbRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 8px; border-radius: 8px; background: #ffffff0a; }
+  .kbRow span { font-size: 14px; }
+  .kbRow button { min-width: 86px; padding: 6px 10px; border-radius: 8px; border: 1px solid #ffffff33; background: #0b1020; color: #ffd43b; font: 700 14px inherit; cursor: pointer; }
+  .kbRow button:hover { border-color: #ffd43b; }
+  .kbRow button.wait { color: #0b1020; background: #ffd43b; animation: kbBlink 1s ease-in-out infinite; }
+  .kbRow button.chg { border-color: #69db7c; }
+  @keyframes kbBlink { 50% { opacity: .55; } }
   .wsBox h4 { margin: 14px 0 6px; font-size: 14px; opacity: .85; }
   .wsGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px 12px; }
   .wsGrid label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; opacity: .9; }
@@ -250,20 +260,20 @@
     <h3 class="normalOnly">Đội hình <span style="text-transform:none;letter-spacing:0;opacity:.7;font-weight:400">— chọn tướng cho từng vị trí của cả hai phe; ★ là bạn</span></h3>
     <div id="compBox" class="normalOnly"></div>
     <button class="go" id="btnGo">⚔️ VÀO TRẬN</button>
-    <h3>Điều khiển</h3>
+    <h3>Điều khiển <button class="spellBtn kbBtn" id="btnKeys">⌨️ Đổi phím</button></h3>
     <div class="help">
       <div><kbd>Chuột phải</kbd> di chuyển / tấn công mục tiêu</div>
-      <div><kbd>Q</kbd> <kbd>W</kbd> <kbd>E</kbd> <kbd>R</kbd> giữ để ngắm, thả để tung chiêu</div>
-      <div><kbd>D</kbd> <kbd>F</kbd> phép bổ trợ (dùng tại vị trí chuột)</div>
-      <div><kbd>B</kbd> về nhà · <kbd>P</kbd> cửa hàng (mua ở bệ đá nhà mình)</div>
-      <div><kbd>Tab</kbd> bảng điểm · <kbd>S</kbd> đứng lại</div>
-      <div><kbd>Y</kbd> khóa/mở camera · <kbd>Space</kbd> về tướng · <kbd>M</kbd> tắt tiếng</div>
+      <div><kbd data-kb="q">Q</kbd> <kbd data-kb="w">W</kbd> <kbd data-kb="e">E</kbd> <kbd data-kb="r">R</kbd> giữ để ngắm, thả để tung chiêu</div>
+      <div><kbd data-kb="d">D</kbd> <kbd data-kb="f">F</kbd> phép bổ trợ (dùng tại vị trí chuột)</div>
+      <div><kbd data-kb="recall">B</kbd> về nhà · <kbd data-kb="shop">P</kbd> cửa hàng (mua ở bệ đá nhà mình)</div>
+      <div><kbd data-kb="board">Tab</kbd> bảng điểm · <kbd data-kb="stop">S</kbd> đứng lại</div>
+      <div><kbd data-kb="cam">Y</kbd> khóa/mở camera · <kbd data-kb="center">Space</kbd> về tướng · <kbd data-kb="mute">M</kbd> tắt tiếng</div>
       <div><kbd>Esc</kbd> tạm dừng · bấm chuột trái lên bản đồ nhỏ để nhìn</div>
       <div>🌫️ Sương mù: chỉ thấy kẻ địch trong tầm nhìn của tướng, lính, trụ phe mình</div>
       <div>❄️ ARAM Cầu Băng: vào trận là cấp 15, đủ 6 món đồ, đủ chiêu cuối. Không lính, không trụ — chỉ ra giữa cầu giao tranh. Đội hạ đủ 50 mạng (3v3: 30) trước thì thắng, hồi sinh sau 8 giây. 💚 Bình máu dọc cầu.</div>
       <div>🚫 Đang giữ phím chiêu: bấm <b>chuột trái</b> hoặc <kbd>Esc</kbd> để hủy (chuột phải vẫn di chuyển bình thường). ⭕ Vòng mờ quanh tướng là tầm đánh thường.</div>
-      <div><kbd>Chuột trái</kbd> hoặc <kbd>G</kbd> ping tập trung (lên tướng địch = đánh nó, lên rồng = cả đội đánh rồng) · <kbd>Ctrl</kbd> + <kbd>Chuột trái</kbd> ping nguy hiểm · <kbd>G</kbd> hoặc <kbd>Alt</kbd> + <kbd>Chuột trái</kbd> trên bản đồ nhỏ = ping ở đó</div>
-      <div><kbd>`</kbd> (phím dưới Esc) chat chiến thuật: dồn đường, đánh rồng, thủ nhà, theo tôi, xin bùa…</div>
+      <div><kbd>Chuột trái</kbd> hoặc <kbd data-kb="ping">G</kbd> ping tập trung (lên tướng địch = đánh nó, lên rồng = cả đội đánh rồng) · <kbd>Ctrl</kbd> + <kbd>Chuột trái</kbd> ping nguy hiểm · <kbd data-kb="ping">G</kbd> hoặc <kbd>Alt</kbd> + <kbd>Chuột trái</kbd> trên bản đồ nhỏ = ping ở đó</div>
+      <div><kbd data-kb="chat">`</kbd> chat chiến thuật: dồn đường, đánh rồng, thủ nhà, theo tôi, xin bùa…</div>
       <div>🌿 Đứng trong bụi cỏ thì địch không thấy (trừ khi địch cũng vào bụi). 🔥 Bùa Đỏ / 💧 Bùa Xanh ở rừng mỗi phe.</div>
       <div>⏱️ Mỗi cấp giảm 1.5% hồi chiêu, cộng với trang bị và bùa xanh (tối đa 45%).</div>
       <div>Chiêu cuối <b>R</b> mở khóa ở cấp 6. Chiêu tự mạnh lên theo cấp.</div>
@@ -307,6 +317,15 @@
   </div>
 </div>
 
+<div class="modal" id="kbModal">
+  <div class="box wsBox kbBox">
+    <h2>⌨️ Đổi phím</h2>
+    <div class="kbHint">Bấm vào ô phím rồi nhấn phím mới. Nếu phím đó đang dùng cho việc khác, hai việc sẽ đổi phím cho nhau. <kbd>Esc</kbd> để hủy khi đang chờ phím. Esc (tạm dừng) và chuột không đổi được.</div>
+    <div id="kbList"></div>
+    <div class="wsMsg" id="kbMsg"></div>
+    <div class="row"><button class="btn ghost" id="btnKbReset">↺ Về mặc định</button><button class="btn" id="btnKbDone">✔ Xong</button></div>
+  </div>
+</div>
 <div class="modal" id="wsModal">
   <div class="box wsBox">
     <h2>🛠️ Chỉnh rank</h2>
@@ -332,7 +351,7 @@
 
 <!-- ============ TẠM DỪNG ============ -->
 <div id="chatMenu">
-  <div class="cmHd">📣 Chat chiến thuật <small>bấm số hoặc bấm chọn · <kbd>`</kbd> hoặc Esc để đóng</small></div>
+  <div class="cmHd">📣 Chat chiến thuật <small>bấm số hoặc bấm chọn · <kbd data-kb="chat">`</kbd> hoặc Esc để đóng</small></div>
   <div id="cmList"></div>
 </div>
 <div class="modal" id="pause">
@@ -2711,34 +2730,66 @@ addEventListener('mouseup', e => { if (e.button === 2) mouse.right = false; if (
 const releaseMouse = () => { mouse.right = false; mouse.leftMini = false; };
 addEventListener('blur', releaseMouse); document.addEventListener('mouseleave', releaseMouse); document.addEventListener('visibilitychange', releaseMouse);
 const SK = { KeyQ: 0, KeyW: 1, KeyE: 2, KeyR: 3 };
+/* ---------- Đổi phím (keybind): mỗi hành động gắn với một phím, lưu trên máy ----------
+   Bên trong game vẫn dùng "phím mặc định" của hành động (KeyQ = chiêu Q…); phím thật bấm vào được dịch qua kbCode(). */
+const KB_ACTS = [
+  ['q', 'KeyQ', 'Chiêu 1 (Q)'], ['w', 'KeyW', 'Chiêu 2 (W)'], ['e', 'KeyE', 'Chiêu 3 (E)'], ['r', 'KeyR', 'Chiêu cuối (R)'],
+  ['d', 'KeyD', 'Phép bổ trợ 1'], ['f', 'KeyF', 'Phép bổ trợ 2'],
+  ['recall', 'KeyB', 'Về nhà'], ['ping', 'KeyG', 'Ping tại con trỏ'], ['stop', 'KeyS', 'Đứng lại'], ['shop', 'KeyP', 'Cửa hàng'],
+  ['board', 'Tab', 'Bảng điểm (giữ)'], ['chat', 'Backquote', 'Chat chiến thuật'],
+  ['cam', 'KeyY', 'Khóa/mở camera'], ['center', 'Space', 'Camera về tướng'], ['mute', 'KeyM', 'Tắt/bật tiếng'],
+];
+const KB_DEF = Object.fromEntries(KB_ACTS.map(a => [a[0], a[1]]));
+let KB = { ...KB_DEF };
+try { const sv = JSON.parse(localStorage.getItem('dtv_keys_v1') || '{}'); for (const k in sv) if (k in KB && typeof sv[k] === 'string') KB[k] = sv[k]; } catch (e) {}
+let KB_REV = {};
+function kbRebuild() { KB_REV = {}; for (const [id, def] of KB_ACTS) if (KB[id]) KB_REV[KB[id]] = def; kbLabels(); }
+const KB_DEFAULT_CODES = new Set(KB_ACTS.map(a => a[1]));
+// phím thật -> phím mặc định của hành động; phím mặc định mà đã bị đổi đi thì không còn tác dụng
+function kbCode(code) { if (code in KB_REV) return KB_REV[code]; return KB_DEFAULT_CODES.has(code) ? '' : code; }
+const KB_NAMES = { Space: 'Space', Backquote: '`', Tab: 'Tab', Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Backslash: '\\', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/',
+  ShiftLeft: 'Shift', ShiftRight: 'Shift phải', ControlLeft: 'Ctrl', ControlRight: 'Ctrl phải', AltLeft: 'Alt', AltRight: 'Alt phải', CapsLock: 'Caps', Enter: 'Enter', Backspace: '⌫',
+  ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Insert: 'Ins', Delete: 'Del', Home: 'Home', End: 'End', PageUp: 'PgUp', PageDown: 'PgDn' };
+function kbName(code) {
+  if (!code) return '—';
+  if (KB_NAMES[code]) return KB_NAMES[code];
+  let m; if ((m = code.match(/^Key([A-Z])$/))) return m[1]; if ((m = code.match(/^Digit(\d)$/))) return m[1];
+  if ((m = code.match(/^Numpad(.+)$/))) return 'Num' + m[1]; return code;
+}
+const kbKey = id => kbName(KB[id]);
+// cập nhật chữ trên các <kbd data-kb="..."> trong hướng dẫn
+function kbLabels() { document.querySelectorAll('[data-kb]').forEach(el => el.textContent = kbKey(el.dataset.kb)); }
+
 addEventListener('keydown', e => {
-  if (!running) return;
-  if (e.code === 'Tab') { e.preventDefault(); showBoard = true; return; }
+  if (!running || kbListening) return;
+  const code = kbCode(e.code);
+  if (code === 'Tab') { e.preventDefault(); showBoard = true; return; }
   if (e.code === 'Escape') { if (cancelAim()) return; if (chatOpen) closeChat(); else if ($('#shop').classList.contains('on')) toggleShop(false); else togglePause(); return; }
   if (paused) return;
   if (chatOpen && /^Digit\d$/.test(e.code)) { e.preventDefault(); pickChat(+e.code.slice(5)); return; }
-  if (e.code === 'Backquote') { e.preventDefault(); chatOpen ? closeChat() : openChat(); return; }
-  if (e.code in SK) { if (aimBlock[e.code]) return; if (!e.repeat) for (const k in aiming) if (k !== e.code) aiming[k] = false; aiming[e.code] = true; return; }
+  if (code === 'Backquote') { e.preventDefault(); chatOpen ? closeChat() : openChat(); return; }
+  if (code in SK) { if (aimBlock[code]) return; if (!e.repeat) for (const k in aiming) if (k !== code) aiming[k] = false; aiming[code] = true; return; }
   if (e.repeat) return;
   const w = toWorld(mouse.x, mouse.y);
-  if (e.code === 'KeyD') castSum(player, 0, w.x, w.y);
-  if (e.code === 'KeyF') castSum(player, 1, w.x, w.y);
-  if (e.code === 'KeyB') startRecall(player);
-  if (e.code === 'KeyG') { const mp = inMinimap(mouse.x, mouse.y), p = mp || w; doPing(e.ctrlKey ? 'danger' : 'go', p.x, p.y); }   // G: ping tại chỗ con trỏ (cả trên bản đồ nhỏ)
-  if (e.code === 'KeyS') { player.order = { type: 'idle' }; player.recall = null; player.holdT = T + .4; }
-  if (e.code === 'KeyP') toggleShop();
-  if (e.code === 'KeyY') cam.lock = !cam.lock;
-  if (e.code === 'KeyM') muted = !muted;
-  if (e.code === 'Space') { cam.x = player.x; cam.y = player.y; e.preventDefault(); }
+  if (code === 'KeyD') castSum(player, 0, w.x, w.y);
+  if (code === 'KeyF') castSum(player, 1, w.x, w.y);
+  if (code === 'KeyB') startRecall(player);
+  if (code === 'KeyG') { const mp = inMinimap(mouse.x, mouse.y), p = mp || w; doPing(e.ctrlKey ? 'danger' : 'go', p.x, p.y); }   // phím ping (mặc định G): ping tại chỗ con trỏ (cả trên bản đồ nhỏ)
+  if (code === 'KeyS') { player.order = { type: 'idle' }; player.recall = null; player.holdT = T + .4; }
+  if (code === 'KeyP') toggleShop();
+  if (code === 'KeyY') cam.lock = !cam.lock;
+  if (code === 'KeyM') muted = !muted;
+  if (code === 'Space') { cam.x = player.x; cam.y = player.y; e.preventDefault(); }
 });
 addEventListener('keyup', e => {
-  if (e.code === 'Tab') showBoard = false;
-  if (e.code in SK) aimBlock[e.code] = false;
-  if (e.code in SK && aiming[e.code]) {
-    aiming[e.code] = false;
+  const code = kbCode(e.code);
+  if (code === 'Tab') showBoard = false;
+  if (code in SK) aimBlock[code] = false;
+  if (code in SK && aiming[code]) {
+    aiming[code] = false;
     if (!running || paused) return;
     const w = toWorld(mouse.x, mouse.y);
-    castSkill(player, SK[e.code], w.x, w.y);
+    castSkill(player, SK[code], w.x, w.y);
   }
 });
 addEventListener('blur', () => { for (const k in aiming) { aiming[k] = false; aimBlock[k] = false; } showBoard = false; mouse.right = false; });
@@ -3241,14 +3292,14 @@ function drawHUD() {
   if (h.def.pas) { const P = h.def.pas; ctx.fillStyle = '#000c'; ctx.beginPath(); ctx.arc(x0 + 16, y0 + 18, 15, 0, 7); ctx.fill(); ctx.strokeStyle = '#ffd43b'; ctx.lineWidth = 2; ctx.stroke(); drawEmo(P.ic, x0 + 16, y0 + 18, 18);
     hudRects.push({ x: x0 + 1, y: y0 + 3, w: 30, h: 30, tip: () => `Nội tại: ${P.n}\n${P.d(h)}` }); }
   // chiêu
-  const keys = ['Q', 'W', 'E', 'R'];
+  const keys = ['q', 'w', 'e', 'r'].map(kbKey);
   h.def.skills.forEach((s, i) => {
     const x = x0 + 112 + i * 60, y = y0 + 10;
     const locked = s.ult && h.lvl < 6;
     cdBox(x, y, 52, s.ic, keys[i], h.cds[i], s.cd * (1 - cdrOf(h)), !locked && h.mp >= s.mana, locked ? 'Cấp 6' : s.mana + ' NL');
     hudRects.push({ x, y, w: 52, h: 52, tip: () => `${s.n} (${keys[i]})${s.ult ? ' — chiêu cuối' : ''}\n${s.d(h)}\nHồi chiêu ${Math.round(s.cd * (1 - cdrOf(h)))}s (giảm ${Math.round(cdrOf(h) * 100)}%)${s.mana ? ' · ' + s.mana + ' năng lượng' : ''}` });
   });
-  ['D', 'F'].forEach((k, i) => {
+  [kbKey('d'), kbKey('f')].forEach((k, i) => {
     const x = x0 + 360 + i * 46, y = y0 + 16;
     const S = SPELLS[h.sums[i]];
     cdBox(x, y, 40, S.ic, k, h.sumCd[i], S.cd, h.sumCd[i] <= 0);
@@ -3295,7 +3346,7 @@ function drawHUD() {
     act.forEach(([ic, left, col, tip], i) => { const x = x0 + 112 + i * 40, y = y0 - 38; rr(x, y, 34, 30, 7, '#0f1324ee', col); ctx.font = `16px ${EMO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText(ic, x + 17, y + 12); ctx.font = 'bold 9px sans-serif'; ctx.fillText(Math.ceil(left) + 's', x + 17, y + 25); hudRects.push({ x, y, w: 34, h: 30, tip: () => tip }); }); }
   // nút lệnh đội
   { const bx2 = x0 + PW - 118, by2 = y0 - 34; rr(bx2, by2, 114, 28, 8, chatOpen ? '#ffd43b33' : '#0f1324ee', '#ffd43b'); ctx.font = `bold 12px ${EMO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffd43b'; ctx.fillText('📣 Lệnh đội ( ` )', bx2 + 57, by2 + 14);
-    hudRects.push({ x: bx2, y: by2, w: 114, h: 28, click: () => chatOpen ? closeChat() : openChat(), tip: () => 'Chat chiến thuật: ra lệnh cho đồng đội máy\nChuột trái / G = ping tập trung / đánh mục tiêu (G dùng được trên bản đồ nhỏ) · Ctrl + chuột trái = ping nguy hiểm · ping vào rồng = cả đội đánh rồng' }); }
+    hudRects.push({ x: bx2, y: by2, w: 114, h: 28, click: () => chatOpen ? closeChat() : openChat(), tip: () => 'Chat chiến thuật: ra lệnh cho đồng đội máy\nChuột trái / phím ping = ping tập trung / đánh mục tiêu (G dùng được trên bản đồ nhỏ) · Ctrl + chuột trái = ping nguy hiểm · ping vào rồng = cả đội đánh rồng' }); }
   // lệnh đội đang chạy
   { const tc = teamCmd[player.team]; if (tc && CMD_NAME[tc.type]) { const txt = `📣 ${CMD_NAME[tc.type](tc.lane)} · ${Math.ceil(tc.until - T)}s`; ctx.font = `bold 13px ${EMO}`; const w = ctx.measureText(txt).width + 26; rr(CW / 2 - w / 2, 124, w, 26, 8, '#000b', '#ffd43b'); ctx.fillStyle = '#ffd43b'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, CW / 2, 137); } }
   // khung chat
@@ -3656,6 +3707,30 @@ function buildComp() {
 const wsMsg = (t, bad) => { const m = $('#wsMsg'); m.style.color = bad ? '#ff8787' : '#69db7c'; m.textContent = t; };
 const wsVal = id => $('#' + id).value;
 const wsNum = (v, a, b) => { v = parseFloat(v); return isFinite(v) ? Math.round(clamp(v, a, b)) : a; };
+let kbListening = null;
+function kbRender() {
+  $('#kbList').innerHTML = KB_ACTS.map(([id, def, label]) => `<div class="kbRow"><span>${label}</span><button data-id="${id}" class="${kbListening === id ? 'wait' : KB[id] !== def ? 'chg' : ''}">${kbListening === id ? 'Nhấn phím…' : kbKey(id)}</button></div>`).join('');
+  $('#kbList').querySelectorAll('button').forEach(b => b.onclick = () => { kbListening = kbListening === b.dataset.id ? null : b.dataset.id; $('#kbMsg').textContent = ''; kbRender(); });
+}
+function kbSave() { try { localStorage.setItem('dtv_keys_v1', JSON.stringify(KB)); } catch (e) {} kbRebuild(); }
+function openKeys() { kbListening = null; $('#kbMsg').textContent = ''; kbRender(); $('#kbModal').classList.add('on'); }
+function closeKeys() { kbListening = null; $('#kbModal').classList.remove('on'); }
+addEventListener('keydown', e => {
+  if (!$('#kbModal').classList.contains('on')) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if (!kbListening) { if (e.code === 'Escape') closeKeys(); return; }
+  if (e.code === 'Escape') { kbListening = null; kbRender(); return; }
+  if (/^Digit[0-9]$/.test(e.code) || e.code === 'MetaLeft' || e.code === 'MetaRight') { $('#kbMsg').style.color = '#ffa8a8'; $('#kbMsg').textContent = 'Phím số dành cho bảng chat, phím Windows không dùng được — hãy chọn phím khác.'; return; }
+  const id = kbListening, old = KB[id], other = Object.keys(KB).find(k => k !== id && KB[k] === e.code);
+  KB[id] = e.code; let msg = `✔ ${KB_ACTS.find(a => a[0] === id)[2]}: ${kbName(e.code)}`;
+  if (other) { KB[other] = old; msg += ` · đã đổi chỗ với "${KB_ACTS.find(a => a[0] === other)[2]}" (giờ là ${kbName(old)})`; }
+  kbListening = null; kbSave(); kbRender(); $('#kbMsg').style.color = ''; $('#kbMsg').textContent = msg;
+}, true);
+$('#btnKeys').onclick = e => { e.stopPropagation(); openKeys(); };
+$('#btnKbDone').onclick = closeKeys;
+$('#btnKbReset').onclick = () => { KB = { ...KB_DEF }; kbListening = null; kbSave(); kbRender(); $('#kbMsg').style.color = ''; $('#kbMsg').textContent = '✔ Đã trả tất cả phím về mặc định.'; };
+$('#kbModal').addEventListener('click', e => { if (e.target.id === 'kbModal') closeKeys(); });
+kbRebuild();
 function openWs() { wsMsg(''); wsRankTab(); $('#wsModal').classList.add('on'); }
 function closeWs() { $('#wsModal').classList.remove('on'); renderRankBar(); }
 $('#btnRankEdit').onclick = openWs;
@@ -3821,7 +3896,7 @@ function renderDfSums() {
   const same = (c) => (S[0] === c[0] && S[1] === c[1]) || (S[0] === c[1] && S[1] === c[0]);
   $('#dfSums').innerHTML = `<div class="dfSumHd">✨ Phép bổ trợ cho ${HERO_BY[DF.myHero].icon} ${HERO_BY[DF.myHero].name} <small>bấm ô D/F rồi chọn phép, bấm một combo gợi ý, hoặc để tự động</small>
       <button class="dfAuto${DF.autoSum ? ' on' : ''}" id="dfAuto">🤖 Tự động${DF.autoSum ? ' ✓' : ''}</button></div>
-    <div class="dfSumRow"><div class="dfSlots">${['D', 'F'].map((k, i) => `<button class="dfSl${dfSlot === i ? ' on' : ''}" data-i="${i}" title="${SPELLS[S[i]].n}"><kbd>${k}</kbd><span>${SPELLS[S[i]].ic}</span><small>${SPELLS[S[i]].n}</small></button>`).join('')}</div>
+    <div class="dfSumRow"><div class="dfSlots">${[kbKey('d'), kbKey('f')].map((k, i) => `<button class="dfSl${dfSlot === i ? ' on' : ''}" data-i="${i}" title="${SPELLS[S[i]].n}"><kbd>${k}</kbd><span>${SPELLS[S[i]].ic}</span><small>${SPELLS[S[i]].n}</small></button>`).join('')}</div>
     <div class="dfSpells">${Object.entries(SPELLS).map(([id, sp]) => `<button class="dfSp${S.includes(id) ? ' own' : ''}" data-id="${id}" title="${sp.n}: ${sp.d({ lvl: 9 })}"><span>${sp.ic}</span><small>${sp.n}</small></button>`).join('')}</div></div>
     <div class="dfCombos">⭐ Gợi ý cho ${{ top: '⬆️ Đường trên', jungle: '🌲 Đi rừng', mid: '🎯 Đường giữa', carry: '🏹 Xạ thủ', support: '💞 Hỗ trợ' }[DF.myRole]}:
       ${combos.map((c, i) => `<button class="dfCb${same(c) ? ' on' : ''}" data-c="${i}" title="${c[2]}">${SPELLS[c[0]].ic} ${SPELLS[c[1]].ic} ${SPELLS[c[0]].n} + ${SPELLS[c[1]].n}${i === 0 ? ' <b>(khuyên dùng)</b>' : ''}<small>${c[2]}</small></button>`).join('')}</div>
