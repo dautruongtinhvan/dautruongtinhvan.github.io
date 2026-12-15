@@ -262,7 +262,7 @@
       <div>🌫️ Sương mù: chỉ thấy kẻ địch trong tầm nhìn của tướng, lính, trụ phe mình</div>
       <div>❄️ ARAM Cầu Băng: vào trận là cấp 15, đủ 6 món đồ, đủ chiêu cuối. Không lính, không trụ — chỉ ra giữa cầu giao tranh. Đội hạ đủ 50 mạng (3v3: 30) trước thì thắng, hồi sinh sau 8 giây. 💚 Bình máu dọc cầu.</div>
       <div>🚫 Đang giữ phím chiêu: bấm <b>chuột trái</b> hoặc <kbd>Esc</kbd> để hủy (chuột phải vẫn di chuyển bình thường). ⭕ Vòng mờ quanh tướng là tầm đánh thường.</div>
-      <div><kbd>Chuột trái</kbd> ping tập trung (lên tướng địch = đánh nó, lên rồng = cả đội đánh rồng) · <kbd>Ctrl</kbd> + <kbd>Chuột trái</kbd> ping nguy hiểm · <kbd>Alt</kbd> + <kbd>Chuột trái</kbd> trên bản đồ nhỏ = ping ở đó</div>
+      <div><kbd>Chuột trái</kbd> hoặc <kbd>G</kbd> ping tập trung (lên tướng địch = đánh nó, lên rồng = cả đội đánh rồng) · <kbd>Ctrl</kbd> + <kbd>Chuột trái</kbd> ping nguy hiểm · <kbd>G</kbd> hoặc <kbd>Alt</kbd> + <kbd>Chuột trái</kbd> trên bản đồ nhỏ = ping ở đó</div>
       <div><kbd>`</kbd> (phím dưới Esc) chat chiến thuật: dồn đường, đánh rồng, thủ nhà, theo tôi, xin bùa…</div>
       <div>🌿 Đứng trong bụi cỏ thì địch không thấy (trừ khi địch cũng vào bụi). 🔥 Bùa Đỏ / 💧 Bùa Xanh ở rừng mỗi phe.</div>
       <div>⏱️ Mỗi cấp giảm 1.5% hồi chiêu, cộng với trang bị và bùa xanh (tối đa 45%).</div>
@@ -2724,6 +2724,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyD') castSum(player, 0, w.x, w.y);
   if (e.code === 'KeyF') castSum(player, 1, w.x, w.y);
   if (e.code === 'KeyB') startRecall(player);
+  if (e.code === 'KeyG') { const mp = inMinimap(mouse.x, mouse.y), p = mp || w; doPing(e.ctrlKey ? 'danger' : 'go', p.x, p.y); }   // G: ping tại chỗ con trỏ (cả trên bản đồ nhỏ)
   if (e.code === 'KeyS') { player.order = { type: 'idle' }; player.recall = null; player.holdT = T + .4; }
   if (e.code === 'KeyP') toggleShop();
   if (e.code === 'KeyY') cam.lock = !cam.lock;
@@ -3294,7 +3295,7 @@ function drawHUD() {
     act.forEach(([ic, left, col, tip], i) => { const x = x0 + 112 + i * 40, y = y0 - 38; rr(x, y, 34, 30, 7, '#0f1324ee', col); ctx.font = `16px ${EMO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText(ic, x + 17, y + 12); ctx.font = 'bold 9px sans-serif'; ctx.fillText(Math.ceil(left) + 's', x + 17, y + 25); hudRects.push({ x, y, w: 34, h: 30, tip: () => tip }); }); }
   // nút lệnh đội
   { const bx2 = x0 + PW - 118, by2 = y0 - 34; rr(bx2, by2, 114, 28, 8, chatOpen ? '#ffd43b33' : '#0f1324ee', '#ffd43b'); ctx.font = `bold 12px ${EMO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffd43b'; ctx.fillText('📣 Lệnh đội ( ` )', bx2 + 57, by2 + 14);
-    hudRects.push({ x: bx2, y: by2, w: 114, h: 28, click: () => chatOpen ? closeChat() : openChat(), tip: () => 'Chat chiến thuật: ra lệnh cho đồng đội máy\nChuột trái = ping tập trung / đánh mục tiêu · Ctrl + chuột trái = ping nguy hiểm · ping vào rồng = cả đội đánh rồng' }); }
+    hudRects.push({ x: bx2, y: by2, w: 114, h: 28, click: () => chatOpen ? closeChat() : openChat(), tip: () => 'Chat chiến thuật: ra lệnh cho đồng đội máy\nChuột trái / G = ping tập trung / đánh mục tiêu (G dùng được trên bản đồ nhỏ) · Ctrl + chuột trái = ping nguy hiểm · ping vào rồng = cả đội đánh rồng' }); }
   // lệnh đội đang chạy
   { const tc = teamCmd[player.team]; if (tc && CMD_NAME[tc.type]) { const txt = `📣 ${CMD_NAME[tc.type](tc.lane)} · ${Math.ceil(tc.until - T)}s`; ctx.font = `bold 13px ${EMO}`; const w = ctx.measureText(txt).width + 26; rr(CW / 2 - w / 2, 124, w, 26, 8, '#000b', '#ffd43b'); ctx.fillStyle = '#ffd43b'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, CW / 2, 137); } }
   // khung chat
