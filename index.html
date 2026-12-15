@@ -227,6 +227,9 @@
   .musFile { display: block; margin-top: 8px; padding: 7px; border: 1px dashed #c8aa6e66; border-radius: 6px; text-align: center; cursor: pointer; font-size: 12px; }
   .musFile:hover { border-color: #c8aa6e; }
   .musNote { font-size: 11px; opacity: .6; margin-top: 8px; }
+  .vicHd { margin-top: 14px !important; padding-top: 10px; border-top: 1px solid #c8aa6e44; }
+  .musChk { display: flex; gap: 6px; align-items: center; font-size: 12px; margin-top: 4px; cursor: pointer; }
+  #vicCtl.off { display: none; }
 </style>
 </head>
 <body>
@@ -293,6 +296,14 @@
   <div class="musRow"><span>Phát ở sảnh</span><button id="musOn">Bật</button><button id="musClear" class="ghost">Xóa nhạc</button></div>
   <label class="musFile">📁 Hoặc chọn file nhạc trên máy (MP3…)<input type="file" id="musFile" accept="audio/*" hidden></label>
   <div class="musNote">Nhạc tự dừng khi vào trận và nhỏ lại khi tìm thấy trận.</div>
+  <h4 class="vicHd">🏆 Nhạc chiến thắng</h4>
+  <div class="musRow"><input id="vicUrl" placeholder="Dán link YouTube một bài hát…" autocomplete="off"><button id="vicUse">Dùng</button></div>
+  <div class="musStat" id="vicStat"></div>
+  <div id="vicCtl">
+    <div class="musRow"><span>Bắt đầu từ</span><input type="range" id="vicStart" min="0" max="100" step="1"><b id="vicStartV"></b></div>
+    <div class="musRow"><button id="vicTry">▶ Nghe thử</button><button id="vicAuto" class="ghost">✨ Tự chọn lại</button><button id="vicClear" class="ghost">Xóa</button></div>
+    <label class="musChk"><input type="checkbox" id="vicExit"> Hết nhạc (≈20 giây) thì tự về menu</label>
+  </div>
 </div>
 <div class="modal" id="draft">
   <div class="box" style="width:min(1060px,97vw)">
@@ -1664,7 +1675,7 @@ function kill(t, owner) {
   } else if (t.kind === 'core') {
     over = true; winner = 1 - t.team;
     boomFx(t.x, t.y, 300, TEAMC[t.team]); boomFx(t.x, t.y, 200, '#fff'); pillarFx(t.x, t.y, 120, TEAMC[t.team], 2); shake(25); sfx('tower');
-    startEndFx(); setTimeout(showEnd, 3600);
+    startEndFx(); vicOnEnd(); setTimeout(showEnd, 3600);
   }
 }
 // W của Ảnh Sát: lao vào một mục tiêu, chớp quanh nó và chém liên tục
@@ -1700,7 +1711,7 @@ function aramCheckEnd() {
   if (!isAram() || over) return;
   const t = ARAM_TARGET(), w = score[0] >= t ? 0 : score[1] >= t ? 1 : (T >= ARAM_TIME && score[0] !== score[1]) ? (score[0] > score[1] ? 0 : 1) : -1;
   if (w < 0) return;
-  over = true; winner = w; announce(w === player.team ? '🏆 Đội bạn chiến thắng!' : '💀 Đội bạn đã thua!', TEAMC[w]); shake(15); sfx('tower'); startEndFx(); setTimeout(showEnd, 3600);
+  over = true; winner = w; announce(w === player.team ? '🏆 Đội bạn chiến thắng!' : '💀 Đội bạn đã thua!', TEAMC[w]); shake(15); sfx('tower'); startEndFx(); vicOnEnd(); setTimeout(showEnd, 3600);
 }
 function heroDie(v, killer) {
   const carried = v.buffs.filter(b => (b.k === 'red' || b.k === 'blue') && b.t > T).map(b => b.k);   // bùa rơi sang người hạ gục
@@ -4057,7 +4068,7 @@ addEventListener('message', e => {
   if (d.event === 'onStateChange') MUS.ytPlaying = d.info === 1 || d.info === 3;
   if (d.event === 'onError') { MUS.ytErr = { 2: 'Link không hợp lệ.', 5: 'Video không phát được.', 100: 'Video không tồn tại hoặc đã bị ẩn.', 101: 'Chủ video không cho phát nhúng ở trang khác.', 150: 'Chủ video không cho phát nhúng ở trang khác.', 153: 'YouTube từ chối vì trang mở trực tiếp từ file.' }[d.info] || 'YouTube báo lỗi ' + d.info + '.'; musUi(); }
 });
-function musWant() { return MUS.on && MUS.src && !muted && !running; }   // vẫn phát khi bạn chuyển sang tab khác
+function musWant() { return MUS.on && MUS.src && !muted && !running && !VIC.play; }   // vẫn phát khi bạn chuyển sang tab khác
 function musTick() {
   const want = musWant(), vol = Math.round(MUS.vol * 100 * (want ? MUS.duck : 0));
   if (MUS.src && MUS.src.type === 'yt' && MUS.yt) {
@@ -4110,6 +4121,104 @@ $('#musFile').onchange = () => {
 $('#musClear').onclick = () => { MUS.src = null; $('#musUrl').value = ''; if (MUS.audio) { MUS.audio.pause(); URL.revokeObjectURL(MUS.audio.src); MUS.audio = null; } musSave(); musBuild(); };
 setInterval(() => $('#btnMusic').style.display = running ? 'none' : '', 500);
 musBuild();
+
+/* ---------- Nhạc chiến thắng: phát ~20 giây đoạn cao trào của bài YouTube khi đội bạn thắng ----------
+   Trình duyệt không cho đọc âm thanh từ YouTube nên không phân tích sóng nhạc được. Cách chọn đoạn:
+   1) link có mốc thời gian (?t=1m12s, "Bắt đầu tại" khi chia sẻ) -> dùng đúng mốc đó;
+   2) không có -> ước theo cấu trúc bài hát phổ biến: điệp khúc / đoạn drop đầu tiên thường rơi vào ~28% độ dài bài
+      (sau intro + verse + pre-chorus), giới hạn 35–75 giây, luôn còn đủ 20 giây để phát;
+   3) người chơi kéo thanh "Bắt đầu từ" và bấm Nghe thử để chỉnh tay. */
+const VIC_LEN = 20, VIC_FADE = 5;
+const VIC = { src: null, start: 0, manual: false, exit: true, yt: null, ready: false, dur: 0, err: '', play: null, lastVol: -1 };
+try { const v = JSON.parse(localStorage.getItem('dtv_vicmusic_v1') || 'null'); if (v && v.id) { VIC.src = { id: v.id }; VIC.start = +v.start || 0; VIC.manual = !!v.manual; VIC.exit = v.exit !== false; VIC.dur = +v.dur || 0; } else if (v) VIC.exit = v.exit !== false; } catch (e) {}
+function vicSave() { try { localStorage.setItem('dtv_vicmusic_v1', JSON.stringify(VIC.src ? { id: VIC.src.id, start: VIC.start, manual: VIC.manual, exit: VIC.exit, dur: VIC.dur } : { exit: VIC.exit })); } catch (e) {} }
+function vicParseT(u) {
+  try { const url = new URL(/^https?:/i.test(u.trim()) ? u.trim() : 'https://' + u.trim()); const t = url.searchParams.get('t') || url.searchParams.get('start') || (url.hash.match(/t=([\dhms]+)/) || [])[1];
+    if (!t) return null; if (/^\d+$/.test(t)) return +t;
+    const m = t.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/); return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : null; } catch (e) { return null; }
+}
+function vicAutoStart(dur) {
+  if (!dur || dur < 30) return 0;
+  const latest = Math.max(0, dur - VIC_LEN - 2);
+  return Math.round(Math.min(latest, Math.max(Math.min(35, dur * .2), Math.min(75, dur * .28))));
+}
+function vicPost(func, args = []) { try { VIC.yt && VIC.yt.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args, id: 'dtvVic', channel: 'widget' }), '*'); } catch (e) {} }
+function vicBuild() {
+  if (VIC.yt) { VIC.yt.remove(); VIC.yt = null; } VIC.ready = false; VIC.err = ''; VIC.play = null;
+  if (!VIC.src) return vicUi();
+  const q = new URLSearchParams({ enablejsapi: 1, autoplay: 0, controls: 0, playsinline: 1, rel: 0 });
+  if (/^https?:/.test(location.origin)) q.set('origin', location.origin);
+  const f = document.createElement('iframe');
+  f.src = `https://www.youtube.com/embed/${VIC.src.id}?${q}`; f.allow = 'autoplay; encrypted-media'; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.title = 'Nhạc chiến thắng';
+  f.style.cssText = 'position:fixed;left:-400px;top:200px;width:320px;height:180px;opacity:0;pointer-events:none;border:0';
+  f.onload = () => { try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'dtvVic', channel: 'widget' }), '*'); } catch (e) {} };
+  document.body.appendChild(f); VIC.yt = f; VIC.t0 = performance.now(); vicUi();
+}
+addEventListener('message', e => {
+  if (!VIC.yt || e.source !== VIC.yt.contentWindow) return;
+  let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (er) { return; }
+  if (!d || !d.event) return;
+  if (d.event === 'onReady' || d.event === 'initialDelivery' || d.event === 'infoDelivery') { if (!VIC.ready) { VIC.ready = true; vicUi(); } }
+  const dur = d.info && +d.info.duration;
+  if (dur > 0 && Math.abs(dur - VIC.dur) > .5) { VIC.dur = dur; if (!VIC.manual) VIC.start = vicAutoStart(dur); VIC.start = Math.min(VIC.start, Math.max(0, Math.floor(dur - 5))); vicSave(); vicUi(); }
+  if (d.event === 'onError') { VIC.err = { 2: 'Link không hợp lệ.', 5: 'Video không phát được.', 100: 'Video không tồn tại hoặc đã bị ẩn.', 101: 'Chủ video không cho phát nhúng ở trang khác — hãy chọn bài khác.', 150: 'Chủ video không cho phát nhúng ở trang khác — hãy chọn bài khác.' }[d.info] || 'YouTube báo lỗi ' + d.info + '.'; vicUi(); }
+});
+// bắt đầu phát; preview = nghe thử trong bảng nhạc (không tự về menu)
+function vicPlay(preview) {
+  if (!VIC.src || !VIC.ready || VIC.err) return false;
+  VIC.play = { t0: performance.now(), preview: !!preview, stopAt: 0 }; VIC.lastVol = -1;
+  vicPost('setVolume', [0]); vicPost('unMute'); vicPost('seekTo', [VIC.start, true]); vicPost('playVideo');
+  MUS.duck = 0; vicTick(); vicUi(); return true;
+}
+function vicFadeOut() { if (VIC.play && !VIC.play.stopAt) VIC.play.stopAt = performance.now(); }
+function vicStopNow() { if (!VIC.play) return; vicPost('pauseVideo'); VIC.play = null; MUS.duck = QS ? .25 : 1; vicUi(); }
+function vicTick() {
+  const p = VIC.play; if (!p) return;
+  const now = performance.now(), t = (now - p.t0) / 1000;
+  let k = Math.min(1, t / .35);                                       // vào nhanh
+  if (t > VIC_LEN - VIC_FADE) k *= Math.max(0, (VIC_LEN - t) / VIC_FADE);   // 5 giây cuối nhỏ dần
+  if (p.stopAt) { const f = 1 - (now - p.stopAt) / 800; k *= Math.max(0, f); if (f <= 0) return vicStopNow(); }   // rời màn kết thúc: tắt nhanh
+  const vol = muted ? 0 : Math.round(MUS.vol * 100 * k);
+  if (Math.abs(vol - VIC.lastVol) >= 1) { vicPost('setVolume', [vol]); VIC.lastVol = vol; }
+  if (t >= VIC_LEN) {
+    const auto = !p.preview && VIC.exit; vicStopNow();
+    if (auto && $('#end').classList.contains('on')) $('#btnMenu').click();
+  }
+}
+// gọi khi trận kết thúc (lúc Pha Lê Chủ nổ)
+function vicOnEnd() { try { if (player && winner === player.team) vicPlay(false); } catch (e) {} }
+// nếu đội thắng mà nhạc chưa sẵn sàng / không có nhạc: giữ như cũ (không tự về menu)
+function vicUi() {
+  const st = $('#vicStat'); if (!st) return;
+  $('#vicCtl').classList.toggle('off', !VIC.src);
+  $('#vicExit').checked = VIC.exit;
+  st.className = 'musStat' + (VIC.err ? ' err' : '');
+  if (!VIC.src) { st.textContent = 'Chưa có. Dán link một bài hát — khi đội bạn thắng sẽ phát ~20 giây đoạn cao trào rồi nhỏ dần.'; return; }
+  if (VIC.err) { st.textContent = '⚠️ ' + VIC.err; return; }
+  const max = Math.max(0, Math.floor((VIC.dur || 600) - 5)); $('#vicStart').max = max; $('#vicStart').value = Math.min(VIC.start, max);
+  $('#vicStartV').textContent = fmtT(VIC.start);
+  const how = VIC.fromT ? 'mốc trong link' : VIC.manual ? 'bạn chọn' : VIC.dur ? 'tự ước đoạn điệp khúc/drop (~28% bài)' : 'đang đọc độ dài bài…';
+  st.textContent = (VIC.ready ? (VIC.play ? (VIC.play.preview ? '🔊 Đang nghe thử · ' : '🔊 Đang phát · ') : '✔ Sẵn sàng · ') : '⏳ Đang tải YouTube… · ')
+    + `phát ${fmtT(VIC.start)} – ${fmtT(VIC.start + VIC_LEN)} (${how})` + (VIC.dur ? ` · bài dài ${fmtT(VIC.dur)}` : '');
+  $('#vicTry').textContent = VIC.play && VIC.play.preview ? '■ Dừng' : '▶ Nghe thử';
+  if (document.activeElement !== $('#vicUrl') && !$('#vicUrl').value) $('#vicUrl').value = 'https://youtu.be/' + VIC.src.id;
+}
+$('#vicUse').onclick = () => {
+  const u = $('#vicUrl').value, p = ytParse(u);
+  if (!p || !p.id) { VIC.err = !p ? 'Không nhận ra link YouTube.' : 'Hãy dán link một bài hát (không phải cả danh sách phát).'; VIC.src = VIC.src || null; vicUi(); $('#vicStat').className = 'musStat err'; $('#vicStat').textContent = '⚠️ ' + VIC.err; VIC.err = ''; return; }
+  const t = vicParseT(u);
+  VIC.src = { id: p.id }; VIC.dur = 0; VIC.fromT = t != null; VIC.manual = t != null; VIC.start = t != null ? t : 0; MUS.gest = true;
+  vicSave(); vicBuild();
+};
+$('#vicUrl').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') $('#vicUse').click(); });
+$('#vicStart').oninput = () => { VIC.start = +$('#vicStart').value; VIC.manual = true; VIC.fromT = false; vicSave(); vicUi(); };
+$('#vicStart').onchange = () => { if (VIC.play && VIC.play.preview) vicPlay(true); };
+$('#vicAuto').onclick = () => { VIC.manual = false; VIC.fromT = false; VIC.start = vicAutoStart(VIC.dur); vicSave(); vicUi(); if (VIC.play && VIC.play.preview) vicPlay(true); };
+$('#vicTry').onclick = () => { MUS.gest = true; if (VIC.play && VIC.play.preview) { vicFadeOut(); return; } if (!vicPlay(true)) { vicUi(); } };
+$('#vicClear').onclick = () => { vicStopNow(); VIC.src = null; VIC.dur = 0; VIC.start = 0; VIC.manual = false; $('#vicUrl').value = ''; vicSave(); vicBuild(); };
+$('#vicExit').onchange = () => { VIC.exit = $('#vicExit').checked; vicSave(); };
+setInterval(() => { if ($('#musPanel').classList.contains('on')) vicUi(); }, 1000);
+vicBuild();
 
 /* ---------- Âm thanh tìm trận ---------- */
 const mf = m => 440 * Math.pow(2, (m - 69) / 12);   // số nốt MIDI -> tần số
@@ -4229,7 +4338,7 @@ function queueStep() {
   if (vis) queueUpdate();
 }
 function queueEnd() { if (!QS) return; QS = null; MUS.duck = 1; qBlink(false); $('#queue').classList.remove('on'); }
-function bgExtra() { try { queueStep(); dfTick(); } catch (e) { } }
+function bgExtra() { try { queueStep(); dfTick(); } catch (e) { } try { vicTick(); } catch (e) { } }
 setInterval(bgExtra, 100);
 $('#btnGo').onclick = () => queueStart();
 $('#dfLock').onclick = () => DF && DF.done ? dfGo() : dfLock(false);
@@ -4295,8 +4404,8 @@ function showEnd() {
   $('#end').classList.add('on');
 }
 $('#btnAgain').dataset.txt = $('#btnAgain').textContent;
-$('#btnAgain').onclick = () => { $('#end').classList.remove('on'); running = false; endFx = null; queueStart(); };
-$('#btnMenu').onclick = () => { running = false; endFx = null; $('#end').classList.remove('on'); $('#menu').classList.add('on'); };
+$('#btnAgain').onclick = () => { vicFadeOut(); $('#end').classList.remove('on'); running = false; endFx = null; queueStart(); };
+$('#btnMenu').onclick = () => { vicFadeOut(); running = false; endFx = null; $('#end').classList.remove('on'); $('#menu').classList.add('on'); };
 
 // Dùng cho kiểm thử: mô phỏng nhanh N giây
 window.__sim = (sec, dt = 1 / 30) => { for (let t = 0; t < sec && !over; t += dt) step(dt); return { T: Math.round(T), over, winner, score: score.slice(), towers: structs.filter(s => s.dead).map(s => s.team + s.kind[0] + (s.tier || '')), lv: heroes.map(h => h.name + ':' + h.lvl + ' ' + h.k + '/' + h.d + ' ' + h.items.length + 'đồ') }; };
