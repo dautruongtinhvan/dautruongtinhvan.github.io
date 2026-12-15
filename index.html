@@ -3575,8 +3575,8 @@ function bgCatchUp() {
 }
 // khung hình không chạy quá 150ms (tab ẩn, cửa sổ thu nhỏ, bị che): tự chạy tiếp game
 function bgTick() { if (performance.now() - last > 150) bgCatchUp(); }
-try { const wk = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 50);'], { type: 'text/javascript' }))); wk.onmessage = bgTick; } catch (e) { }
-setInterval(bgTick, 250);   // dự phòng (trình duyệt có thể giãn tới 1 giây/lần khi ẩn)
+try { const wk = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 50);'], { type: 'text/javascript' }))); wk.onmessage = () => { bgTick(); bgExtra(); }; } catch (e) { }
+setInterval(() => { bgTick(); bgExtra(); }, 250);   // dự phòng (trình duyệt có thể giãn tới 1 giây/lần khi ẩn)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') bgCatchUp(); });
 
 /* =====================================================
@@ -3866,10 +3866,12 @@ function dfStep() {
   DF.sel = st.me && st.t === 'pick' && !dfUsed(cfg.hero) ? cfg.hero : null;
   DF.until = performance.now() + (st.me ? 25000 : 900);
   renderDraft();
-  clearTimeout(DF.tm);
-  if (!st.me) DF.tm = setTimeout(() => { if (!DF || DF.done) return; st.t === 'ban' ? dfBotBan(st.team) : dfBotPick(st.team); DF.i++; dfStep(); }, 900);
-  else DF.tm = setTimeout(() => dfLock(true), 25000);
+  DF.dueFn = null;
+  if (!st.me) dfAt(() => { if (!DF || DF.done) return; st.t === 'ban' ? dfBotBan(st.team) : dfBotPick(st.team); DF.i++; dfStep(); }, 900);
+  else dfAt(() => dfLock(true), 25000);
 }
+function dfAt(fn, ms) { DF.dueFn = fn; DF.due = performance.now() + ms; }
+function dfTick() { if (DF && DF.dueFn && performance.now() >= DF.due) { const f = DF.dueFn; DF.dueFn = null; f(); } }
 function dfLock(timeout) {
   const st = DF && DF.steps[DF.i]; if (!st || !st.me) return;
   if (st.t === 'ban') { if (DF.sel && !dfUsed(DF.sel)) DF.bans[0].push(DF.sel); else DF.bans[0].push(null); }
@@ -3879,16 +3881,16 @@ function dfLock(timeout) {
     if (DF.roles[0][DF.myRole]) { const other = DF_ROLES.find(r => !DF.roles[0][r]); DF.roles[0][other] = DF.roles[0][DF.myRole]; }   // bot lỡ lấy vị trí của bạn: đổi chỗ
     DF.roles[0][DF.myRole] = id; DF.picks[0].push(id); DF.myHero = id;
   }
-  clearTimeout(DF.tm); DF.i++; dfStep();
+  DF.dueFn = null; DF.i++; dfStep();
 }
 function dfFinish() {
-  DF.done = true; clearTimeout(DF.tm); DF.until = performance.now() + 10000; renderDraft();
+  DF.done = true; DF.dueFn = null; DF.until = performance.now() + 10000; renderDraft();
   $('#dfInfo').innerHTML = '<b style="color:#69db7c">✔ Cấm/Chọn xong!</b> Kiểm tra phép bổ trợ rồi bấm <b>⚔️ Vào trận</b> (tự vào sau 10 giây).';
-  DF.tm = setTimeout(dfGo, 10000);
+  dfAt(dfGo, 10000);
 }
 function dfGo() {
   {
-    if (!DF || DF.going) return; DF.going = true; clearTimeout(DF.tm);
+    if (!DF || DF.going) return; DF.going = true; DF.dueFn = null;
     const r = loadRank();
     rankSaved = { mode: cfg.mode, map: cfg.map, diff: cfg.diff, fog: cfg.fog };
     Object.assign(cfg, { mode: 5, map: 'sr', fog: true, diff: rankDiff(r.lp), hero: DF.myHero, comp: [{ ...DF.roles[0] }, { ...DF.roles[1] }], compMode: 5 });
@@ -4032,8 +4034,8 @@ setInterval(() => $('#btnMusic').style.display = running ? 'none' : '', 500);
 musBuild();
 
 /* ---------- Âm thanh tìm trận ---------- */
-function qSnd(k) {
-  if (muted || document.visibilityState !== 'visible') return;
+function qSnd(k, force) {
+  if (muted || (document.visibilityState !== 'visible' && !force)) return;
   try { sndInit(); musInit(); } catch (e) { return; }
   const t0 = AC.currentTime + .01;
   const bell = (m, d, v, delay = 0) => {   // chuông: nốt gốc + bồi âm không hòa
@@ -4076,56 +4078,82 @@ function qRingSvg(frac, color, spin) {
 function queueStart() {
   if (QS) return;
   musStart();
-  QS = { st: performance.now(), wait: 3500 + Math.random() * 4000, phase: 'search', est: 4 + Math.floor(Math.random() * 6) };
-  $('#queue').classList.add('on'); qSnd('enter'); queueDraw();
-  QS.iv = setInterval(queueStep, 100);
+  QS = { st: performance.now(), wait: 3500 + Math.random() * 4000, phase: 'search', est: 4 + Math.floor(Math.random() * 6), done: false };
+  $('#queue').classList.add('on'); qSnd('enter'); queueBuild();
 }
-function queueDraw() {
+// dựng khung một lần cho mỗi giai đoạn; sau đó chỉ cập nhật chữ/vòng/chấm, không thay nút (để cú bấm không bị mất)
+function queueBuild() {
   const b = $('#qBox'), rk = cfg.queue === 'rank';
   if (QS.phase === 'search') {
-    const t = (performance.now() - QS.st) / 1000;
     b.className = 'qBox';
     b.innerHTML = `<div class="qTitle">${rk ? 'Xếp hạng · Cấm/Chọn' : 'Đấu thường'}</div>
-      <div class="qRing">${qRingSvg(0, '#c8aa6e', true)}<div class="qMid"><div class="qSub">ĐANG TÌM TRẬN</div><div class="qTime">${fmtT(t)}</div><div class="qSub">Dự kiến ${fmtT(QS.est)}</div></div></div>
+      <div class="qRing">${qRingSvg(0, '#c8aa6e', true)}<div class="qMid"><div class="qSub">ĐANG TÌM TRẬN</div><div class="qTime" id="qTime">0:00</div><div class="qSub">Dự kiến ${fmtT(QS.est)}</div></div></div>
       <button class="qBtn dec" id="qCancel">✕ Hủy tìm trận</button>`;
     $('#qCancel').onclick = () => { qSnd('cancel'); queueEnd(); };
   } else {
-    const left = Math.max(0, QS.limit - (performance.now() - QS.fst) / 1000);
     b.className = 'qBox qFound';
     b.innerHTML = `<div class="qTitle">Đã tìm thấy trận!</div>
-      <div class="qRing">${qRingSvg(left / QS.limit, QS.me === 'ok' ? '#0ac8b9' : '#c8aa6e', false)}<div class="qMid">
-        ${QS.me === 'ok' ? '<div class="qSub" style="color:#0ac8b9">ĐÃ CHẤP NHẬN</div><div class="qSub">Đang chờ người chơi khác…</div>'
-                         : `<button class="qBtn acc" id="qAcc">Chấp nhận</button>`}</div></div>
-      <div class="qDots">${QS.dots.map(d => `<i class="${d}"></i>`).join('')}</div>
-      ${QS.me === 'ok' ? '' : '<button class="qBtn dec" id="qDec">Từ chối</button>'}`;
-    if ($('#qAcc')) $('#qAcc').onclick = () => { QS.me = 'ok'; QS.dots[0] = 'ok'; qSnd('accept'); queueDraw(); };
-    if ($('#qDec')) $('#qDec').onclick = () => { QS.dots[0] = 'no'; qSnd('decline'); queueDraw(); setTimeout(queueEnd, 500); };
+      <div class="qRing"><div id="qRingSvg"></div><div class="qMid" id="qMid"><button class="qBtn acc" id="qAcc">Chấp nhận</button></div></div>
+      <div class="qDots" id="qDots">${'<i></i>'.repeat(10)}</div>
+      <button class="qBtn dec" id="qDec">Từ chối</button>`;
+    $('#qAcc').addEventListener('pointerdown', queueAccept); $('#qAcc').onclick = queueAccept;
+    $('#qDec').onclick = () => { if (!QS || QS.me || QS.done) return; QS.done = true; QS.dots[0] = 'no'; qSnd('decline'); queueUpdate(); setTimeout(queueEnd, 500); };
   }
+  queueUpdate();
+}
+function queueAccept(e) {
+  if (e) e.preventDefault();
+  if (!QS || QS.phase !== 'found' || QS.me || QS.done) return;
+  if (QS.fst == null) QS.fst = performance.now();
+  QS.me = 'ok'; QS.dots[0] = 'ok'; qSnd('accept');
+  $('#qMid').innerHTML = '<div class="qSub" style="color:#0ac8b9">ĐÃ CHẤP NHẬN</div><div class="qSub">Đang chờ người chơi khác…</div>';
+  $('#qDec').style.visibility = 'hidden'; queueUpdate();
+}
+const queueLeft = () => QS.fst == null ? QS.limit : Math.max(0, QS.limit - (performance.now() - QS.fst) / 1000);
+function queueUpdate() {
+  if (!QS) return;
+  if (QS.phase === 'search') { const t = $('#qTime'); if (t) t.textContent = fmtT((performance.now() - QS.st) / 1000); return; }
+  const left = queueLeft(), key = Math.round(left * 5) + '|' + QS.me;
+  if (key !== QS.svgKey) { QS.svgKey = key; $('#qRingSvg').innerHTML = qRingSvg(left / QS.limit, QS.me === 'ok' ? '#0ac8b9' : '#c8aa6e', false); }
+  $('#qDots').querySelectorAll('i').forEach((el, i) => { if (el.className !== QS.dots[i]) el.className = QS.dots[i]; });
+}
+// nháy tiêu đề tab khi tìm thấy trận lúc bạn đang ở tab khác
+let qBlinkIv = null, qTitle0 = document.title;
+function qBlink(on) {
+  clearInterval(qBlinkIv); qBlinkIv = null; document.title = qTitle0;
+  if (on) { let k = 0; qBlinkIv = setInterval(() => { document.title = (k++ % 2) ? qTitle0 : '⚔️ ĐÃ TÌM THẤY TRẬN!'; }, 800); document.title = '⚔️ ĐÃ TÌM THẤY TRẬN!'; }
 }
 function queueStep() {
-  if (!QS) return;
-  const now = performance.now();
+  if (!QS || QS.done) return;
+  const now = performance.now(), vis = document.visibilityState === 'visible';
   if (QS.phase === 'search') {
     if (now - QS.st > QS.wait) {
-      QS.phase = 'found'; QS.fst = now; QS.limit = 10; QS.me = null; QS.dots = Array(10).fill('');
+      // đang ở tab khác thì 10 giây chấp nhận chỉ bắt đầu đếm khi bạn quay lại tab
+      QS.phase = 'found'; QS.fAt = now; QS.fst = vis ? now : null; QS.limit = 10; QS.me = null; QS.dots = Array(10).fill('');
       QS.botAt = Array.from({ length: 9 }, () => 600 + Math.random() * 3800);
-      MUS.duck = .25; qSnd('found'); queueDraw(); return;
+      MUS.duck = .25; qSnd('found', true); queueBuild(); if (!vis) qBlink(true);
+      return;
     }
-    if (Math.floor((now - QS.st) / 1000) !== QS.lastSec) { QS.lastSec = Math.floor((now - QS.st) / 1000); queueDraw(); }
-    return;
+    if (vis) queueUpdate(); return;
   }
-  const el = (now - QS.fst) / 1000, left = QS.limit - el;
-  let ch = false;
-  QS.botAt.forEach((a, i) => { if (QS.dots[i + 1] === '' && now - QS.fst > a) { QS.dots[i + 1] = 'ok'; ch = true; if (QS.me === 'ok') qSnd('ok'); } });
-  if (QS.me === 'ok' && QS.dots.every(d => d === 'ok')) { const go = cfg.queue === 'rank' ? openDraft : startGame; queueDraw(); setTimeout(() => { queueEnd(); go(); }, 700); clearInterval(QS.iv); return; }
-  if (left <= 0) { QS.dots[0] = QS.dots[0] || 'no'; qSnd('cancel'); queueDraw(); clearInterval(QS.iv); setTimeout(queueEnd, 900); return; }
-  const s = Math.ceil(left); if (s !== QS.lastSec) { QS.lastSec = s; ch = true; if (s <= 5 && QS.me !== 'ok') qSnd('tick'); }
-  if (ch) queueDraw();
+  if (QS.fst == null) { if (!vis) return; QS.fst = now; qBlink(false); }
+  if (vis && qBlinkIv) qBlink(false);
+  QS.botAt.forEach((a, i) => { if (QS.dots[i + 1] === '' && now - QS.fst > a) { QS.dots[i + 1] = 'ok'; if (QS.me === 'ok') qSnd('ok'); } });
+  if (QS.me === 'ok' && QS.dots.every(d => d === 'ok')) {
+    QS.done = true; queueUpdate(); const go = cfg.queue === 'rank' ? openDraft : startGame;
+    setTimeout(() => { queueEnd(); go(); }, 700); return;
+  }
+  const left = queueLeft();
+  if (left <= 0) { QS.done = true; if (!QS.dots[0]) QS.dots[0] = 'no'; qSnd('cancel'); queueUpdate(); setTimeout(queueEnd, 900); return; }
+  const sec = Math.ceil(left); if (sec !== QS.lastSec) { QS.lastSec = sec; if (sec <= 5 && QS.me !== 'ok') qSnd('tick'); }
+  if (vis) queueUpdate();
 }
-function queueEnd() { if (!QS) return; clearInterval(QS.iv); QS = null; MUS.duck = 1; $('#queue').classList.remove('on'); }
+function queueEnd() { if (!QS) return; QS = null; MUS.duck = 1; qBlink(false); $('#queue').classList.remove('on'); }
+function bgExtra() { try { queueStep(); dfTick(); } catch (e) { } }
+setInterval(bgExtra, 100);
 $('#btnGo').onclick = () => queueStart();
 $('#dfLock').onclick = () => DF && DF.done ? dfGo() : dfLock(false);
-$('#dfCancel').onclick = () => { if (DF) clearTimeout(DF.tm); DF = null; $('#draft').classList.remove('on'); $('#menu').classList.add('on'); };
+$('#dfCancel').onclick = () => { if (DF) DF.dueFn = null; DF = null; $('#draft').classList.remove('on'); $('#menu').classList.add('on'); };
 seg('segQueue', 'queue', String); document.querySelectorAll('#segQueue button').forEach(b => b.addEventListener('click', renderRankBar)); renderRankBar();
 
 function toggleShop(force) { if (isAram() && force !== false) { if (player) floatTxt(player.x, player.y - player.r - 44, 'ARAM: đã đủ đồ', '#ced4da'); $('#shop').classList.remove('on'); return; } return toggleShop0(force); }
