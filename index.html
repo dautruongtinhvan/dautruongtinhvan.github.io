@@ -4036,7 +4036,9 @@ setInterval(() => $('#btnMusic').style.display = running ? 'none' : '', 500);
 musBuild();
 
 /* ---------- Âm thanh tìm trận ---------- */
-function qSnd(k, force) {
+const mf = m => 440 * Math.pow(2, (m - 69) / 12);   // số nốt MIDI -> tần số
+function qSnd(k, force) { try { qSndPlay(k, force); } catch (e) { console.warn('qSnd', e); } }   // lỗi âm thanh không được làm hỏng việc tìm trận
+function qSndPlay(k, force) {
   if (muted || (document.visibilityState !== 'visible' && !force)) return;
   try { sndInit(); musInit(); } catch (e) { return; }
   const t0 = AC.currentTime + .01;
