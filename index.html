@@ -3979,7 +3979,7 @@ addEventListener('message', e => {
   if (d.event === 'onStateChange') MUS.ytPlaying = d.info === 1 || d.info === 3;
   if (d.event === 'onError') { MUS.ytErr = { 2: 'Link không hợp lệ.', 5: 'Video không phát được.', 100: 'Video không tồn tại hoặc đã bị ẩn.', 101: 'Chủ video không cho phát nhúng ở trang khác.', 150: 'Chủ video không cho phát nhúng ở trang khác.', 153: 'YouTube từ chối vì trang mở trực tiếp từ file.' }[d.info] || 'YouTube báo lỗi ' + d.info + '.'; musUi(); }
 });
-function musWant() { return MUS.on && MUS.src && !muted && !running && document.visibilityState === 'visible'; }
+function musWant() { return MUS.on && MUS.src && !muted && !running; }   // vẫn phát khi bạn chuyển sang tab khác
 function musTick() {
   const want = musWant(), vol = Math.round(MUS.vol * 100 * (want ? MUS.duck : 0));
   if (MUS.src && MUS.src.type === 'yt' && MUS.yt) {
