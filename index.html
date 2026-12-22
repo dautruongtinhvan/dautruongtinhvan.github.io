@@ -156,6 +156,11 @@
   .recIt.own { opacity: .45; } .recIt.own small { color: #69db7c; }
   .recIt.next { border-color: #ffd43b; box-shadow: 0 0 12px #ffd43b55; }
   #btnBuyRec { margin-top: 10px; }
+  .item.queued { border-color: var(--teal) !important; box-shadow: inset 0 0 12px #0ac8b944; }
+  .item .qn { position: absolute; top: 3px; left: 6px; font-size: 11px; font-weight: 800; color: var(--teal-l); }
+  .preqRow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; color: var(--gold-l); }
+  .preqIt { background: #0a323c; border: 1px solid var(--teal); color: var(--teal-l); padding: 3px 8px; cursor: pointer; font: inherit; font-size: 12px; }
+  .preqIt small { color: var(--gold); }
   .owned { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
   .owned button { font-size: 13px; }
   .btn { background: #4c6ef5; color: #fff; border: 0; border-radius: 9px; padding: 9px 18px; font-size: 15px; cursor: pointer; font-weight: 600; }
@@ -357,6 +362,7 @@
   .dfSlot.act { border-color: var(--gold); box-shadow: 0 0 12px #c8aa6e66; }
   #chatMenu { border-radius: 0; border: 1px solid var(--gold); background: #010a13f2; } #chatMenu .cmHd { color: var(--gold); } #cmList button { border-radius: 0; }
   #pause .box .row .btn { min-width: 220px; }
+  .client .help .dragHelp { grid-column: 1 / -1; } .dragTbl { margin-top: 8px; font-size: 13px; } .dragTbl td, .dragTbl th { padding: 5px 8px; }
 </style>
 </head>
 <body>
@@ -471,6 +477,12 @@
       <div>🌿 Đứng trong bụi cỏ thì địch không thấy (trừ khi địch cũng vào bụi). 🔥 Bùa Đỏ / 💧 Bùa Xanh ở rừng mỗi phe.</div>
       <div>⏱️ Mỗi cấp giảm 1.5% hồi chiêu, cộng với trang bị và bùa xanh (tối đa 45%).</div>
       <div>Chiêu cuối <b>R</b> mở khóa ở cấp 6. Chiêu tự mạnh lên theo cấp.</div>
+      <div class="dragHelp">🐲 <b>Bùa rồng Long Thạch</b> — xuất hiện lúc 3:00, bị hạ thì 4 phút sau con mới xuất hiện và lên cấp (tối đa cấp 4). Cả đội nhận bùa, kể cả người đang chờ hồi sinh; tướng bị hạ thì mất bùa.
+        <table class="dragTbl"><tr><th>Cấp</th><th>Sát thương</th><th>Giảm sát thương nhận</th><th>Thời gian</th><th>Vàng đồng đội</th></tr>
+        <tr><td style="color:#ffa94d">1 · Long Thạch</td><td>+20%</td><td>—</td><td>2:00</td><td>150</td></tr>
+        <tr><td style="color:#ff6b6b">2 · Cuồng Nộ</td><td>+28%</td><td>—</td><td>2:20</td><td>225</td></tr>
+        <tr><td style="color:#da77f2">3 · Cổ Long Thạch</td><td>+36%</td><td>8%</td><td>2:40</td><td>300</td></tr>
+        <tr><td style="color:#ffd43b">4 · Long Vương Hỗn Mang</td><td>+44%</td><td>16%</td><td>3:00</td><td>375</td></tr></table></div>
       <div>🌟 Mỗi tướng có một <b>nội tại</b> (ô tròn cạnh chân dung, rê chuột để xem).</div>
       <div>🏆 Xếp hạng: Cấm 3 – Chọn 5 mỗi phe, lên hạng Đồng → Bạc → Vàng → Bạch Kim → Kim Cương → Cao Thủ. Hạng được lưu trên máy.</div>
     </div>
@@ -870,8 +882,8 @@ const HEROES = [
         d: h => `Nhận khiên ${sc(h, 90, 30, 0, 0) + Math.round(h.maxHp * .08)} trong 3 giây, +30% tốc chạy 2 giây.`,
         cast: h => { shieldU(h, sc(h, 90, 30, 0, 0) + h.maxHp * .08, 3); buff(h, 'ms', .3, 2); ringFx(h.x, h.y, 45, '#a5d8ff', .6); } },
       { n: 'Lốc Kiếm', ic: '🌀', cd: 8, mana: 45, shape: 'self', rad: 140, ai: 'enemy', farm: true,
-        d: h => `Xoay kiếm quanh người gây ${sc(h, 55, 20, .7, 0)} sát thương vật lý, làm chậm 30% trong 1.5 giây.`,
-        cast: h => { area(h.x, h.y, 140, h.team, u => { hurt(h, u, sc(h, 55, 20, .7, 0), 'phys'); slow(u, .3, 1.5); }); spinFx(h, 140, '#74c0fc'); } },
+        d: h => `Xoay kiếm liên tục 2 giây: mỗi 0,25 giây chém mọi kẻ địch quanh người ${sc(h, 9, 3.2, .12, 0)} sát thương vật lý (8 lần) và làm chậm 30%. Vẫn chạy được nhưng không đánh thường khi đang xoay.`,
+        cast: h => { h.spinT = T + 2; h.spinNext = T; ringFx(h.x, h.y, 140, '#74c0fc', .4); } },
       { n: 'Thiên Kiếm', ic: '⚡', cd: 60, mana: 100, range: 400, shape: 'circle', rad: 170, ai: 'enemy', ult: true,
         d: h => `Nhảy tới điểm chọn, giáng kiếm gây ${sc(h, 200, 65, 1.2, 0)} sát thương vật lý và làm choáng 1 giây.`,
         cast: (h, x, y) => dash(h, x, y, 400, 1300, { onEnd: () => { area(h.x, h.y, 170, h.team, u => { hurt(h, u, sc(h, 200, 65, 1.2, 0), 'phys'); stun(u, 1); }); boomFx(h.x, h.y, 170, '#ffe066'); shake(8); } }) },
@@ -1580,6 +1592,20 @@ const DRAGON_TIER = [null,
   { n: 'Cổ Long Thạch', c: '#da77f2', note: 'Cầu lửa + quật đuôi quanh mình' },
   { n: 'Long Vương Hỗn Mang', c: '#ffd43b', note: 'Mọi kỹ năng, hồi máu khi đánh' }];
 const dragonLv = () => Math.min(4, bossLv + 1);
+const dragonOn = u => { let b = null; for (const x of u.buffs) if (x.drag && x.t > T && (!b || x.t > b.t)) b = x; return b; };
+function drawDragonIcons(y) {   // biểu tượng bùa rồng của đội mình và đội địch dưới bảng tỉ số
+  let x = CW - 250;
+  for (const tm of [player.team, 1 - player.team]) {
+    let b = null; for (const h of heroes) if (h.team === tm) { const o = dragonOn(h); if (o && (!b || o.t > b.t)) b = o; }
+    if (!b) continue;
+    const L = b.drag, D = DRAGON_TIER[L], B = dragonBuff(L), left = Math.ceil(b.t - T);
+    rr(x, y, 116, 30, 8, '#010a13dd', tm === player.team ? D.c : '#ff6b6b'); drawEmo('🐲', x + 15, y + 15, 16);
+    ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = D.c; ctx.fillText(`${tm === player.team ? 'Đội bạn' : 'Địch'} · cấp ${L}`, x + 28, y + 10);
+    ctx.fillStyle = '#e9ecef'; ctx.font = '10px sans-serif'; ctx.fillText(`${fmtT(left)} còn lại`, x + 28, y + 22);
+    hudRects.push({ x, y, w: 116, h: 30, tip: () => `🐲 ${D.n} (cấp ${L}) — ${tm === player.team ? 'đội bạn' : 'đội địch'}\n+${Math.round(B.dmg * 100)}% sát thương${B.dr ? ` · giảm ${Math.round(B.dr * 100)}% sát thương nhận vào` : ''}\nCòn ${fmtT(left)} (bùa mất nếu tướng bị hạ).` });
+    x += 122;
+  }
+}
 const dragonBuff = L => ({ dmg: .2 + .08 * (L - 1), dr: L >= 3 ? .08 * (L - 2) : 0, dur: 120 + 20 * (L - 1), gold: 150 + 75 * (L - 1) });
 // băng-rôn hạ gục: { k: người hạ, v: nạn nhân, title, sub, mid, left, right, color }
 function killBanner(o) { if (o.prio) kbQ.unshift(o); else kbQ.push(o); while (kbQ.length > 3) { const i = kbQ.findIndex(b => !b.prio); kbQ.splice(i < 0 ? 0 : i, 1); } }
@@ -1853,7 +1879,8 @@ function kill(t, owner) {
       if (t.boss) {
         const L = t.bossLv || 1, B = dragonBuff(L), D = DRAGON_TIER[L];
         heroes.filter(a => a.team === h.team).forEach(a => { if (a !== h) addGold(a, B.gold); if (t.dmgBy[a.id] > T - 15 || a === h) a.objs += 1 + L * .25;
-          if (!a.dead) { buff(a, 'dmg', B.dmg, B.dur); if (B.dr) buff(a, 'dr', B.dr, B.dur); ringFx(a.x, a.y, 50, D.c, 1); pillarFx(a.x, a.y, 30, D.c, 1); } });
+          buff(a, 'dmg', B.dmg, B.dur); a.buffs[a.buffs.length - 1].drag = L; if (B.dr) { buff(a, 'dr', B.dr, B.dur); a.buffs[a.buffs.length - 1].drag = L; }   // cả người đang chờ hồi sinh cũng nhận
+          if (!a.dead) { ringFx(a.x, a.y, 50, D.c, 1); pillarFx(a.x, a.y, 30, D.c, 1); } });
         if (nearCam(t.x, t.y, 400)) { boomFx(t.x, t.y, 220, D.c); pillarFx(t.x, t.y, 90, D.c, 1.6); shake(14); }
         killBanner({ k: h, mid: '⚔️', right: '🐲 Long Thạch', title: h.team === player.team ? '🐲 ĐỘI BẠN ĐÃ HẠ LONG THẠCH!' : '🐲 PHE ĐỊCH ĐÃ HẠ LONG THẠCH!', sub: `${D.n} cấp ${L} · Đội ${TEAMN[h.team]}: +${Math.round(B.dmg * 100)}% sát thương${B.dr ? `, -${Math.round(B.dr * 100)}% sát thương nhận` : ''} trong ${B.dur / 60 | 0} phút`, color: TEAMC[h.team], prio: true }); sfx('dragon');
         feedAdd(`🐲 ${h.icon} ${h.name} hạ ${D.n} (cấp ${L})`, h.team);
@@ -1939,6 +1966,7 @@ function heroDie(v, killer) {
 }
 
 function doAttack(u, t) {
+  if (u.spinT > T) return;   // Lốc Kiếm: không đánh thường khi đang xoay
   u.cdAtk = 1 / asOf(u);
   let dmg = atkOf(u), crit = false;
   if (u.crit && Math.random() < u.crit) { dmg *= 1.75; crit = true; }
@@ -2777,6 +2805,7 @@ function step(dt) {
   }
   if (pings.length && T - pings[0].t > 3.5) pings.shift();
   if (!isAram() && bossNext === null && !units.some(u => u.boss && !u.dead)) bossNext = T + 240;
+  try { preqTick(); } catch (e) {}
   for (let i = timers.length - 1; i >= 0; i--) if (T >= timers[i].t) { const f = timers[i].fn; timers.splice(i, 1); f(); }
 
   for (const u of units) {
@@ -2787,6 +2816,9 @@ function step(dt) {
     if (u.buffs.length && Math.random() < .1) u.buffs = u.buffs.filter(b => b.t > T);
     if (u.kind === 'hero') {
       for (let i = 0; i < 4; i++) if (u.cds[i] > 0) u.cds[i] -= dt;
+      if (u.spinT > T && T >= u.spinNext) { u.spinNext = T + .25;
+        area(u.x, u.y, 140, u.team, e => { hurt(u, e, sc(u, 9, 3.2, .12, 0), 'phys'); slow(e, .3, .6); });
+        if (nearCam(u.x, u.y, 200)) fxs.push({ k: 'ring', x: u.x, y: u.y, r: 118, color: '#a5d8ff', life: .22, max: .22, grow: 1.18 }); }
       for (const k in u.sumCd) if (u.sumCd[k] > 0) u.sumCd[k] -= dt;
       u.hp = Math.min(u.maxHp, u.hp + (1.5 + .35 * u.lvl) * dt);
       u.mp = Math.min(u.maxMp, u.mp + (3 + .45 * u.lvl) * dt);
@@ -3124,7 +3156,9 @@ function drawWeapon(u) {
   if (!u.def || u.dead) return;
   let type = WPN[u.def.id]; if (!type) return;
   if (type === 'gun') type = phaoMode(u);
-  const a = Math.atan2(u.fy || 0, u.fx || 1), sc = u.r / 20 * 1.45, atkP = T - (u.atkT || -9), castP = T - (u.castT || -9);
+  const spin = u.spinT > T;
+  if (spin && nearCam(u.x, u.y, 200)) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 3; i++) { ctx.strokeStyle = `rgba(165,216,255,${.35 - i * .1})`; ctx.lineWidth = 6 - i * 2; ctx.beginPath(); ctx.arc(u.x, u.y, u.r * 2.4 + i * 6, T * 16 - 1.6 - i * .3, T * 16 - i * .3); ctx.stroke(); } ctx.restore(); }
+  const a = spin ? T * 16 : Math.atan2(u.fy || 0, u.fx || 1), sc = u.r / 20 * 1.45, atkP = spin ? 9 : T - (u.atkT || -9), castP = spin ? 9 : T - (u.castT || -9);
   const ult = castP < 1 && u.castI === 3, hot = ult || (u.def.id === 'thiet' && buffSum(u, 'dr') > 0) || (u.def.id === 'ho' && u.bigT > T);
   const melee = WPN_MELEE.has(type);
   let rot = 0, back = 0;
@@ -3521,6 +3555,10 @@ function drawHUD() {
     const x = x0 + 462 + (i % 3) * 42, y = y0 + 10 + Math.floor(i / 3) * 42, id = h.items[i];
     rr(x, y, 38, 38, 6, '#0a1428', '#343a40');
     if (id) { drawEmo(ITEMS[id].i, x + 19, y + 20, 22); hudRects.push({ x, y, w: 38, h: 38, tip: () => `${ITEMS[id].n}\n${itemDesc(ITEMS[id])}` }); }
+    else { const qi = i - h.items.length, qid = (h.preq || [])[qi];
+      if (qid) { ctx.globalAlpha = .4; drawEmo(ITEMS[qid].i, x + 19, y + 20, 20); ctx.globalAlpha = 1; drawEmo('🕒', x + 31, y + 8, 10);
+        if (qi === 0) { const miss = Math.max(0, ITEMS[qid].p - Math.floor(h.gold)); ctx.font = 'bold 9px sans-serif'; ctx.fillStyle = miss ? '#ffa8a8' : '#8ce99a'; ctx.textAlign = 'center'; ctx.fillText(miss ? '-' + miss : '✓', x + 19, y + 33); }
+        hudRects.push({ x, y, w: 38, h: 38, click: () => { (h.preq || []).splice(qi, 1); }, tip: () => `🕒 Đặt trước: ${ITEMS[qid].n} (${ITEMS[qid].p}💰)\nVề nhà hoặc khi chờ hồi sinh sẽ tự mua nếu đủ tiền. Bấm để bỏ.` }); } }
   }
   const gx = x0 + 462, gy = y0 + 94;
   rr(gx, gy, 122, 18, 6, '#2b2a12', '#ffd43b'); ctx.fillStyle = '#ffd43b'; ctx.font = 'bold 12px sans-serif'; ctx.fillText(`💰 ${Math.floor(h.gold)}  🛒 P`, gx + 61, gy + 10);
@@ -3543,6 +3581,7 @@ function drawHUD() {
   rr(tx, 10, 240, 56, 10, '#010a13dd', '#785a28');
   ctx.textAlign = 'center'; ctx.font = 'bold 20px sans-serif'; ctx.fillStyle = TEAMC[0]; ctx.fillText(score[0], tx + 70, 30); ctx.fillStyle = '#fff'; ctx.fillText('⚔', tx + 100, 30); ctx.fillStyle = TEAMC[1]; ctx.fillText(score[1], tx + 130, 30);
   ctx.fillStyle = '#ced4da'; ctx.font = 'bold 15px sans-serif'; ctx.fillText(fmtT(T), tx + 200, 30);
+  if (!isAram()) { ctx.save(); drawDragonIcons(72); ctx.restore(); }
   ctx.font = '12px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(`KDA ${h.k}/${h.d}/${h.a}  ·  Lính ${h.cs}  ·  ${muted ? '🔇' : '🔊'}  ·  📷 ${cam.lock ? 'khóa' : 'tự do'}`, tx + 120, 52);
   // bùa & hiệu ứng đang có
   { const act = [];
@@ -4582,23 +4621,44 @@ function toggleShop0(force) {
   if (on) renderShop();
 }
 const nextRec = h => h.def.build.find(id => !h.items.includes(id));
+/* đặt trước: ở ngoài bấm đồ -> vào hàng chờ, về nhà / chờ hồi sinh tự mua theo thứ tự khi đủ tiền */
+const preqHas = id => player && (player.preq || []).includes(id);
+function preqToggle(id) {
+  const h = player; h.preq = h.preq || [];
+  const i = h.preq.indexOf(id);
+  if (i >= 0) h.preq.splice(i, 1);
+  else if (h.items.length + h.preq.length < 6) h.preq.push(id);
+  else floatTxt(h.x, h.y - h.r - 44, 'Hàng chờ đã đủ ô đồ', '#ced4da');
+  renderShop();
+}
+function preqTick() {
+  const h = player; if (!h || !h.preq || !h.preq.length || !(atBase(h) || h.dead)) return;
+  let got = 0;
+  while (h.preq.length && h.items.length < 6 && h.gold >= ITEMS[h.preq[0]].p) { const id = h.preq.shift(); if (buy(h, id)) { got++; floatTxt(h.x, h.y - h.r - 50 - got * 16, `🕒 Đã mua ${ITEMS[id].i} ${ITEMS[id].n}`, '#ffd43b'); } else break; }
+  if (h.items.length >= 6) h.preq.length = 0;
+  if (got && $('#shop').classList.contains('on')) renderShop();
+}
 let shopTab = 'rec';
 function renderShop() {
   const h = player, can = atBase(h) || h.dead, rec = h.def.build, nx = nextRec(h);
   $('#shopRec').innerHTML = `<div class="recHd">⭐ Gợi ý cho ${h.icon} ${h.def.name} <small>(${h.def.role})</small></div><div class="recRow">` +
     rec.map((id, i) => { const it = ITEMS[id], own = h.items.includes(id);
       return `<div class="recIt${own ? ' own' : ''}${id === nx ? ' next' : ''}" title="${it.n}: ${itemDesc(it)}"><span class="n">${i + 1}</span><span class="i">${it.i}</span><b>${it.n}</b><small>${own ? '✓ đã có' : it.p + '💰'}</small></div>`; }).join('<span class="arr">›</span>') +
-    `</div>` + (nx ? `<button class="btn" id="btnBuyRec" ${!can || h.gold < ITEMS[nx].p || h.items.length >= 6 ? 'disabled' : ''}>Mua món tiếp theo: ${ITEMS[nx].i} ${ITEMS[nx].n} (${ITEMS[nx].p}💰)</button>` : '<div style="opacity:.7;margin-top:6px">✓ Đã đủ bộ trang bị gợi ý</div>');
-  if ($('#btnBuyRec')) $('#btnBuyRec').onclick = () => { if (buy(player, nx)) renderShop(); };
+    `</div>` + (nx ? `<button class="btn" id="btnBuyRec" ${(can ? h.gold < ITEMS[nx].p : preqHas(nx)) || h.items.length >= 6 ? 'disabled' : ''}>Mua món tiếp theo: ${ITEMS[nx].i} ${ITEMS[nx].n} (${ITEMS[nx].p}💰)</button>` : '<div style="opacity:.7;margin-top:6px">✓ Đã đủ bộ trang bị gợi ý</div>');
+  if ($('#btnBuyRec')) { if (!can) $('#btnBuyRec').textContent = `🕒 Đặt trước món tiếp theo: ${ITEMS[nx].i} ${ITEMS[nx].n} (${ITEMS[nx].p}💰)`;
+    $('#btnBuyRec').onclick = () => { if (can) { if (buy(player, nx)) renderShop(); } else if (!preqHas(nx)) preqToggle(nx); }; }
   const TABS = { rec: '⭐ Gợi ý', all: 'Tất cả', atk: '⚔️ Tấn công', ap: '🔮 Phép', def: '🛡️ Phòng thủ', boot: '👟 Giày' };
   $('#shopTabs').innerHTML = Object.entries(TABS).map(([k, v]) => `<button class="${k === shopTab ? 'on' : ''}" data-k="${k}">${v}</button>`).join('');
   document.querySelectorAll('#shopTabs button').forEach(b => b.onclick = () => { shopTab = b.dataset.k; renderShop(); });
-  $('#shopNote').textContent = can ? 'Bạn đang ở nhà — có thể mua và bán.' : '⚠️ Chỉ mua/bán được khi đứng ở bệ đá nhà mình (bấm B để về nhà) hoặc khi đang chờ hồi sinh.';
+  const q = h.preq || [];
+  $('#shopNote').innerHTML = (can ? 'Bạn đang ở nhà — có thể mua và bán.' : '🕒 Đang ở ngoài: bấm món đồ để <b>đặt trước</b>, về nhà (B) hoặc khi chờ hồi sinh sẽ tự mua theo thứ tự nếu đủ tiền. Bấm lại để bỏ.')
+    + (q.length ? `<div class="preqRow">Hàng chờ: ${q.map((id, i) => `<button class="preqIt" data-id="${id}" title="Bấm để bỏ">${i + 1}. ${ITEMS[id].i} ${ITEMS[id].n} <small>${ITEMS[id].p}💰</small> ✕</button>`).join('')}</div>` : '');
+  document.querySelectorAll('.preqIt').forEach(b => b.onclick = () => preqToggle(b.dataset.id));
   const list = Object.entries(ITEMS).filter(([id, it]) => shopTab === 'all' || (shopTab === 'rec' ? rec.includes(id) : itemCat(it) === shopTab));
   if (shopTab === 'rec') list.sort((a, b) => rec.indexOf(a[0]) - rec.indexOf(b[0])); else list.sort((a, b) => a[1].p - b[1].p);
-  $('#shopGrid').innerHTML = list.map(([id, it]) => `<button class="item${rec.includes(id) ? ' recd' : ''}" data-id="${id}" ${!can || h.gold < it.p || h.items.length >= 6 ? 'disabled' : ''}>
-    ${rec.includes(id) ? '<span class="star">⭐</span>' : ''}<span class="i">${it.i}</span><span><b>${it.n}</b> <span class="p">${it.p}💰</span><small>${itemDesc(it)}</small></span></button>`).join('');
-  document.querySelectorAll('#shopGrid .item').forEach(b => b.onclick = () => { if (buy(player, b.dataset.id)) renderShop(); });
+  $('#shopGrid').innerHTML = list.map(([id, it]) => `<button class="item${rec.includes(id) ? ' recd' : ''}${q.includes(id) ? ' queued' : ''}" data-id="${id}">
+    ${rec.includes(id) ? '<span class="star">⭐</span>' : ''}${q.includes(id) ? `<span class="qn">🕒${q.indexOf(id) + 1}</span>` : ''}<span class="i">${it.i}</span><span><b>${it.n}</b> <span class="p">${it.p}💰</span><small>${itemDesc(it)}</small></span></button>`).join('');
+  document.querySelectorAll('#shopGrid .item').forEach(b => b.onclick = () => { if (atBase(player) || player.dead) { if (buy(player, b.dataset.id)) renderShop(); } else preqToggle(b.dataset.id); });
   $('#shopOwned').innerHTML = h.items.length ? h.items.map((id, i) => `<button class="btn ghost" data-i="${i}" ${can ? '' : 'disabled'}>${ITEMS[id].i} ${ITEMS[id].n} (+${Math.round(ITEMS[id].p * .7)})</button>`).join('') : '<span style="opacity:.6">Chưa có trang bị</span>';
   document.querySelectorAll('#shopOwned button').forEach(b => b.onclick = () => { sell(player, +b.dataset.i); renderShop(); });
   refreshShopGold();
@@ -4607,9 +4667,12 @@ let shopGoldShown = -1, shopCanShown = null;
 function refreshShopGold() {
   const g = Math.floor(player.gold), c = atBase(player) || player.dead;
   $('#shopGold').textContent = `💰 ${g}`;
-  if (c !== shopCanShown || Math.floor(g / 50) !== Math.floor(shopGoldShown / 50)) { shopGoldShown = g; shopCanShown = c; renderShopButtons(); }
+  if (c !== shopCanShown) { shopCanShown = c; shopGoldShown = g; renderShop(); return; }
+  if (g !== shopGoldShown) { shopGoldShown = g; renderShopButtons(); }
 }
-function renderShopButtons() { const h = player, can = atBase(h) || h.dead; document.querySelectorAll('#shopGrid .item').forEach(b => { const it = ITEMS[b.dataset.id]; b.disabled = !can || h.gold < it.p || h.items.length >= 6; }); }
+function renderShopButtons() { const h = player, can = atBase(h) || h.dead, full = h.items.length >= 6;
+  document.querySelectorAll('#shopGrid .item').forEach(b => { const it = ITEMS[b.dataset.id]; b.disabled = can ? (h.gold < it.p || full) : (full && !preqHas(b.dataset.id)); });
+  const br = $('#btnBuyRec'), nx = nextRec(h); if (br && nx) br.disabled = can ? (h.gold < ITEMS[nx].p || full) : (full || preqHas(nx)); }
 $('#btnShopClose').onclick = () => toggleShop(false);
 
 function togglePause() { if (over) return; paused = !paused; $('#pause').classList.toggle('on', paused); }
