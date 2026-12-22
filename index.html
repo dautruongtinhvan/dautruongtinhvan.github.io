@@ -505,7 +505,7 @@
       <div><kbd data-kb="cam">Y</kbd> khóa/mở camera · <kbd data-kb="center">Space</kbd> về tướng · <kbd data-kb="mute">M</kbd> tắt tiếng</div>
       <div><kbd>Esc</kbd> tạm dừng · bấm chuột trái lên bản đồ nhỏ để nhìn</div>
       <div>🌫️ Sương mù: chỉ thấy kẻ địch trong tầm nhìn của tướng, lính, trụ phe mình</div>
-      <div>❄️ ARAM Cầu Băng: vào trận là cấp 18 (đã cộng đủ điểm kỹ năng), đủ 6 món đồ. Không lính, không trụ — chỉ ra giữa cầu giao tranh. Đội hạ đủ 50 mạng (3v3: 30) trước thì thắng, hồi sinh sau 8 giây. 💚 Bình máu dọc cầu.</div>
+      <div>❄️ ARAM Cầu Băng: vào trận là cấp 18 (đã cộng đủ điểm kỹ năng), đủ 6 món đồ. Mỗi bên 1 trụ thường + 1 trụ chính (phải phá trụ thường trước), lính ra mỗi 30 giây. Thắng khi phá trụ chính địch HOẶC Đội hạ đủ 50 mạng (3v3: 30) trước thì thắng, hồi sinh sau 8 giây. 💚 Bình máu dọc cầu.</div>
       <div>🚫 Đang giữ phím chiêu: bấm <b>chuột trái</b> hoặc <kbd>Esc</kbd> để hủy (chuột phải vẫn di chuyển bình thường). ⭕ Vòng mờ quanh tướng là tầm đánh thường.</div>
       <div><kbd>Chuột trái</kbd> hoặc <kbd data-kb="ping">G</kbd> ping tập trung (lên tướng địch = đánh nó, lên rồng = cả đội đánh rồng) · <kbd>Ctrl</kbd> + <kbd>Chuột trái</kbd> ping nguy hiểm · <kbd data-kb="ping">G</kbd> hoặc <kbd>Alt</kbd> + <kbd>Chuột trái</kbd> trên bản đồ nhỏ = ping ở đó</div>
       <div><kbd data-kb="chat">`</kbd> chat chiến thuật: dồn đường, đánh rồng, thủ nhà, theo tôi, xin bùa…</div>
@@ -1738,9 +1738,15 @@ function newGame() {
   const aram = isAram();
   BUSHES = aram ? ARAM_BUSHES : SR_BUSHES; trees.length = 0; trees.push(...(aram ? aramTrees : srTrees));
   relics = aram ? ARAM_RELICS.map(r => ({ ...r, next: 60 })) : [];
-  if (aram) bossNext = null;
+  if (aram) { bossNext = null; nextWave = 20; }
   for (const team of [0, 1]) {
-    if (aram) break;   // ARAM: không trụ, không nhà chính — chỉ giao tranh
+    if (aram) {   // ARAM: mỗi bên 1 trụ thường (giữa nửa cầu) + 1 trụ chính (trước nhà); phá trụ chính địch là thắng
+      const Pm = PATHS[team].mid;
+      const t1 = pointAt(Pm, Pm.tot * .37), t2 = pointAt(Pm, Pm.tot * .25);
+      mkStruct('tower', team, t1.x, t1.y, 'mid', 1);
+      const m = mkStruct('tower', team, t2.x, t2.y, 'mid', 2); m.aramMain = true; m.r = 36; m.hp = m.maxHp = 3200;
+      continue;
+    }
     mkStruct('core', team, CORE[team].x, CORE[team].y);
     for (const b of BLUE_TOWERS) {
       const lane = team === 0 ? b.lane : { top: 'bot', bot: 'top', mid: 'mid' }[b.lane];
@@ -2005,6 +2011,8 @@ function kill(t, owner) {
     announce(t.team === 0 ? 'Trụ của bạn đã bị phá hủy!' : 'Đội bạn đã phá hủy một trụ!', TEAMC[foe]);
     feedAdd(`🗼 Trụ ${TEAMN[t.team]} (${{ top: 'đường trên', mid: 'đường giữa', bot: 'đường dưới' }[t.lane]}) bị phá`, foe);
     boomFx(t.x, t.y, 120, '#ffa94d'); shake(10); sfx('tower');
+    if (t.aramMain && !over) { over = true; winner = foe; announce(foe === player.team ? '🏆 Đã phá trụ chính của địch!' : '💀 Trụ chính của bạn đã sụp đổ!', TEAMC[foe]);
+      boomFx(t.x, t.y, 260, TEAMC[t.team]); pillarFx(t.x, t.y, 100, TEAMC[t.team], 2); shake(22); startEndFx(); vicOnEnd(); setTimeout(showEnd, 3600); }
   } else if (t.kind === 'core') {
     over = true; winner = 1 - t.team;
     boomFx(t.x, t.y, 300, TEAMC[t.team]); boomFx(t.x, t.y, 200, '#fff'); pillarFx(t.x, t.y, 120, TEAMC[t.team], 2); shake(25); sfx('tower');
@@ -2350,7 +2358,7 @@ function spawnWave() {
   const siege = waveN % 3 === 0, k = 1 + .04 * waveN;
   for (const team of [0, 1]) for (const lane of (isAram() ? ['mid'] : ['top', 'mid', 'bot'])) {
     const P = PATHS[team][lane];
-    const list = ['m', 'm', 'm', 'r', 'r']; if (siege) list.splice(3, 0, 's');
+    const list = isAram() ? ['m', 'm', 'm', 'r', 'r', 'r'] : ['m', 'm', 'm', 'r', 'r']; if (siege) list.splice(3, 0, 's');
     list.forEach((type, i) => {
       const p = pointAt(P, 90 - i * 34);
       const base = type === 'm' ? { r: 11, hp: 430, atk: 14, as: .8, range: 18, gold: 21, xp: 58 }
@@ -2495,7 +2503,7 @@ function hostileTowerAt(x, y, team, pad = 0) {
   return null;
 }
 function frontPoint(h, laneOverride) {
-  if (isAram()) {   // không lính, không trụ: đứng quanh giữa cầu, hơi lệch về phía nhà mình, mỗi tướng một chỗ
+  if (isAram() && !units.some(u => u.kind === 'minion' && !u.dead)) {   // chưa có lính: đứng quanh giữa cầu, hơi lệch về phía nhà mình, mỗi tướng một chỗ
     const P = PATHS[h.team].mid, i = heroes.indexOf(h) % 5, p = pointAt(P, P.tot / 2 - (h.ranged ? 260 : 120) - i * 25);
     const side = ((i % 3) - 1) * 150 * Math.SQRT1_2; return { x: p.x + side, y: p.y + side };
   }
@@ -2906,7 +2914,7 @@ function execOrder(h, dt) {
    ===================================================== */
 function step(dt) {
   T += dt;
-  if (!isAram() && T >= nextWave) { spawnWave(); nextWave += 30; }
+  if (T >= nextWave) { spawnWave(); nextWave += 30; }
   for (const c of camps) {
     if (c.respawnAt !== null && T >= c.respawnAt) spawnCamp(c);
     else if (c.respawnAt === null && c.members.every(m => m.dead)) c.respawnAt = T + (c.buff ? 150 : 75);
@@ -4082,7 +4090,7 @@ function drawHUD() {
   { let cy = y0 - 50 - (sxp > 4 ? 0 : 0); const lines = chat.filter(c => T - c.t < 12).slice(-6);
     for (let i = lines.length - 1; i >= 0; i--) { const c = lines[i]; ctx.globalAlpha = clamp((12 - (T - c.t)) / 2, 0, 1); ctx.font = `13px ${EMO}`; const txt = `${c.who}: ${c.txt}`, w = ctx.measureText(txt).width + 16, cx = 10;
       cy -= 24; rr(cx, cy, w, 21, 6, '#000a', null); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = c.color; ctx.fillText(c.who + ':', cx + 8, cy + 11); ctx.fillStyle = '#fff'; ctx.fillText(' ' + c.txt, cx + 8 + ctx.measureText(c.who + ':').width, cy + 11); ctx.globalAlpha = 1; } }
-  if (isAram()) { const txt = `🎯 Hạ ${ARAM_TARGET()} mạng để thắng · còn ${fmtT(Math.max(0, ARAM_TIME - T))}`; ctx.font = `bold 13px sans-serif`; const w = ctx.measureText(txt).width + 24; rr(CW / 2 - w / 2, 8, w, 24, 8, '#000a', '#a5d8ff'); ctx.fillStyle = '#e7f5ff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, CW / 2, 20); }
+  if (isAram()) { const txt = `🎯 Hạ ${ARAM_TARGET()} mạng hoặc phá trụ chính để thắng · còn ${fmtT(Math.max(0, ARAM_TIME - T))}`; ctx.font = `bold 13px sans-serif`; const w = ctx.measureText(txt).width + 24; rr(CW / 2 - w / 2, 8, w, 24, 8, '#000a', '#a5d8ff'); ctx.fillStyle = '#e7f5ff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, CW / 2, 20); }
   // bảng hạ gục
   ctx.textAlign = 'left'; let fy = 16;
   for (const f of feed) if (T - f.t < 9) { ctx.font = `13px ${EMO}`; const w = ctx.measureText(f.txt).width + 20; rr(10, fy, w, 24, 8, '#000a', TEAMC[f.team]); ctx.fillStyle = '#fff'; ctx.fillText(f.txt, 20, fy + 13); fy += 28; }
@@ -5263,7 +5271,7 @@ $('#btnShopClose').onclick = () => toggleShop(false);
 
 function togglePause() { if (over) return; paused = !paused; $('#pause').classList.toggle('on', paused); }
 $('#btnResume').onclick = togglePause;
-$('#btnSurrender').onclick = () => { paused = false; $('#pause').classList.remove('on'); const c = structs.find(s => s.kind === 'core' && s.team === 0); c.dead = true; kill(c, null); };
+$('#btnSurrender').onclick = () => { paused = false; $('#pause').classList.remove('on'); const c = structs.find(s => (s.kind === 'core' || s.aramMain) && s.team === 0); if (c) { c.dead = true; kill(c, null); } else { over = true; winner = 1; startEndFx(); setTimeout(showEnd, 1500); } };
 $('#btnQuit').onclick = () => { if (rankGame && !over) { applyRank(false, true); restoreRankCfg(); renderRankBar(); }
   running = false; paused = false; $('#pause').classList.remove('on'); $('#menu').classList.add('on'); };
 function showEnd() {
