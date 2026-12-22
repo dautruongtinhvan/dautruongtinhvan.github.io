@@ -362,6 +362,17 @@
   .dfSlot.act { border-color: var(--gold); box-shadow: 0 0 12px #c8aa6e66; }
   #chatMenu { border-radius: 0; border: 1px solid var(--gold); background: #010a13f2; } #chatMenu .cmHd { color: var(--gold); } #cmList button { border-radius: 0; }
   #pause .box .row .btn { min-width: 220px; }
+  .shopMain { display: grid; grid-template-columns: 1fr 260px; gap: 10px; align-items: start; }
+  #shopTree { background: #010a13cc; border: 1px solid #3c3c41; padding: 8px; font-size: 12px; position: sticky; top: 0; max-height: 52vh; overflow: auto; }
+  #shopTree .tHd { color: var(--gold-l); margin-bottom: 6px; } .tNode { margin-left: 0; } .tKids { margin-left: 14px; border-left: 1px dashed #785a28; padding-left: 8px; }
+  .tIt { display: inline-flex; gap: 5px; align-items: center; border: 1px solid var(--tc); background: #0a1428; padding: 2px 6px; margin: 3px 0; cursor: pointer; }
+  .tIt small { color: var(--grey); } .tNode.own > .tIt { opacity: .55; } .tIt.sm { font-size: 11px; }
+  .tInfo { margin-top: 6px; color: #e9e4d4; } .tUp { margin-top: 6px; color: var(--grey); }
+  #shopGrid .item { border-left: 3px solid var(--tc) !important; } #shopGrid .item.dim { opacity: .55; } #shopGrid .item.sel { box-shadow: inset 0 0 0 1px var(--gold); }
+  #shopGrid .item s { opacity: .5; } #shopGrid .item small.tier { color: var(--tc); }
+  .potHave { align-self: center; margin-left: auto; color: #8ce99a; } #btnUndo { margin-left: 8px; }
+  @media (max-width: 900px) { .shopMain { grid-template-columns: 1fr; } }
+
   #loadScr { position: fixed; inset: 0; z-index: 40; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
     background: radial-gradient(ellipse at center, #0a1e2e 0%, #010a13 70%); color: var(--gold-l); }
   #loadScr.on { display: flex; }
@@ -583,7 +594,7 @@
     <div style="opacity:.75;font-size:13px" id="shopNote"></div>
     <div id="shopRec"></div>
     <div class="seg" id="shopTabs" style="margin-top:12px"></div>
-    <div id="shopGrid"></div>
+    <div class="shopMain"><div id="shopGrid"></div><div id="shopTree"></div></div>
     <h3>Trang bị của bạn (bấm để bán lại 70%)</h3>
     <div class="owned" id="shopOwned"></div>
     <div class="row"><button class="btn" id="btnShopClose">Đóng (P)</button></div>
@@ -832,54 +843,61 @@ function skillSfx(h, i) {
    DỮ LIỆU: TRANG BỊ
    ===================================================== */
 const ITEMS = {
-  kiem:     { n: 'Kiếm Sắt',        i: '🗡️', p: 400,  atk: 18 },
-  truong:   { n: 'Trượng Gỗ',       i: '🪄', p: 420,  ap: 30 },
-  giap:     { n: 'Giáp Da',         i: '🦺', p: 350,  armor: 22 },
-  dai:      { n: 'Đai Sinh Lực',    i: '❤️', p: 450,  hp: 220 },
-  giay:     { n: 'Giày Nhanh',      i: '👟', p: 350,  ms: 22 },
-  dao:      { n: 'Dao Găm',         i: '🔪', p: 350,  as: .2 },
-  ngoc:     { n: 'Ngọc Năng Lượng', i: '🔷', p: 350,  mp: 250 },
-  aochoang: { n: 'Áo Choàng Phép',  i: '🧥', p: 950,  mr: 35, hp: 150, cdr: .1 },
-  hutmau:   { n: 'Huyết Kiếm',      i: '🩸', p: 1100, atk: 30, ls: .15 },
-  tritue:   { n: 'Sách Trí Tuệ',    i: '📘', p: 1000, ap: 35, cdr: .2, mp: 200 },
-  khien:    { n: 'Khiên Thép',      i: '🛡️', p: 1250, armor: 40, hp: 300, cdr: .1 },
-  giapgai:  { n: 'Giáp Gai',        i: '🌵', p: 1300, armor: 55, thorns: .25 },
-  cuongcung:{ n: 'Cuồng Cung',      i: '🏹', p: 1300, as: .4, crit: .2 },
-  daidao:   { n: 'Đại Đao',         i: '⚔️', p: 1500, atk: 50, crit: .2 },
-  mu:       { n: 'Mũ Phù Thủy',     i: '🎩', p: 1500, ap: 80 },
-  giaysat:  { n: 'Ủng Thép',        i: '🥾', p: 800,  ms: 25, armor: 20 },
-  giayphep: { n: 'Giày Pháp Sư',    i: '🥿', p: 850,  ms: 25, mpen: .15 },
-  giaytt:   { n: 'Giày Thông Tuệ',  i: '🩴', p: 800,  ms: 25, cdr: .15 },
-  matna:    { n: 'Mặt Nạ Sát Thủ',  i: '🎭', p: 1300, atk: 30, ms: 15, pen: .15, cdr: .1 },
-  luoihai:  { n: 'Lưỡi Hái Bóng Đêm', i: '🌙', p: 1400, atk: 40, cdr: .15 },
-  xuyengiap:{ n: 'Kiếm Xuyên Giáp', i: '🔱', p: 1450, atk: 35, pen: .3, cdr: .1 },
-  nguyetcung:{ n: 'Cung Trăng Khuyết', i: '🎯', p: 1700, atk: 35, as: .3, crit: .25 },
-  truonghu: { n: 'Trượng Hư Không', i: '🔮', p: 1500, ap: 60, mpen: .3, cdr: .1 },
-  ngochon:  { n: 'Ngọc Hút Hồn',    i: '💜', p: 1200, ap: 45, vamp: .15 },
-  daychuyen:{ n: 'Dây Chuyền Thánh', i: '📿', p: 1100, hp: 200, mr: 25, cdr: .15, mp: 150 },
-  giapbang: { n: 'Giáp Băng',       i: '🧊', p: 1300, armor: 45, mp: 250, cdr: .1 },
-  tuongthan:{ n: 'Tượng Thần Hộ Mệnh', i: '🗿', p: 1650, hp: 400, armor: 30, mr: 30 },
-  giaykhang:{ n: 'Giày Kháng Phép',  i: '🧦', p: 750,  ms: 25, mr: 25 },
-  hoangkiem:{ n: 'Kiếm Hoàng Hôn',   i: '🌇', p: 1600, atk: 45, as: .15, ls: .1 },
-  loiphu:   { n: 'Lôi Phù',          i: '🧿', p: 1500, as: .35, crit: .15, spark: 1 },
-  riuden:   { n: 'Rìu Đen',          i: '🪓', p: 1700, atk: 40, hp: 300, pen: .15, cdr: .15 },
-  dongho:   { n: 'Đồng Hồ Cát',      i: '⌛', p: 1550, ap: 60, armor: 40, cdr: .1 },
-  mutu:     { n: 'Mũ Tử Thần',       i: '☠️', p: 2000, ap: 110, mpen: .1 },
-  khiencu:  { n: 'Khiên Cổ Thần',    i: '🏺', p: 1500, hp: 350, mr: 50, cdr: .1 },
-  giapthien:{ n: 'Giáp Thiên Thần',  i: '👼', p: 1600, hp: 250, armor: 45, guard: 1 },
-  timbang:  { n: 'Trái Tim Băng',    i: '💙', p: 1800, armor: 60, mp: 300, cdr: .2 },
-  dochhuyet:{ n: 'Độc Huyết Trượng', i: '🧪', p: 1300, ap: 50, hp: 200, rot: 1 },
-  nanhdoc:  { n: 'Nanh Độc',         i: '🦷', p: 1400, atk: 35, pen: .15, rot: 1 },
-  longgiap: { n: 'Long Giáp',        i: '🐲', p: 2100, hp: 450, armor: 50, mr: 30 },
-  thienthu: { n: 'Thiên Thư',        i: '📜', p: 1900, ap: 75, cdr: .2, mp: 200 },
-  phongthan:{ n: 'Giày Phong Thần',  i: '🌬️', p: 1000, ms: 30, as: .2 },
-  tinhkiem: { n: 'Tinh Kiếm',        i: '🌟', p: 2200, atk: 55, crit: .25, ls: .08 },
-  hacngoc:  { n: 'Hắc Ngọc',         i: '🖤', p: 1700, ap: 70, mpen: .2, hp: 150 },
-  buahotam: { n: 'Bùa Hộ Tâm',       i: '🍀', p: 1350, hp: 250, armor: 20, mr: 30, cdr: .15 },
-  loicung:  { n: 'Cung Sấm Sét',     i: '🌩️', p: 1800, as: .4, crit: .2, spark: 1 },
+  // ---- cơ bản ----
+  kiem: { n: 'Kiếm Sắt', i: '🗡️', p: 400, t: 1, atk: 18 },
+  truong: { n: 'Trượng Gỗ', i: '🪄', p: 420, t: 1, ap: 30 },
+  giap: { n: 'Giáp Da', i: '🦺', p: 350, t: 1, armor: 22 },
+  dai: { n: 'Đai Sinh Lực', i: '❤️', p: 450, t: 1, hp: 220 },
+  giay: { n: 'Giày Nhanh', i: '👟', p: 350, t: 1, boot: 1, ms: 22 },
+  dao: { n: 'Dao Găm', i: '🔪', p: 350, t: 1, as: .2 },
+  ngoc: { n: 'Ngọc Năng Lượng', i: '🔷', p: 350, t: 1, mp: 250 },
+  aovai: { n: 'Áo Vải Phép', i: '🧣', p: 400, t: 1, mr: 25 },
+  khuyen: { n: 'Khuyên Bạo Kích', i: '💍', p: 400, t: 1, crit: .1 },
+  // ---- giày cấp 2 ----
+  giaysat: { n: 'Ủng Thép', i: '🥾', p: 800, t: 2, from: ['giay', 'giap'], boot: 1, ms: 25, armor: 20 },
+  giayphep: { n: 'Giày Pháp Sư', i: '🥿', p: 850, t: 2, from: ['giay'], boot: 1, ms: 25, mpen: .15 },
+  giaytt: { n: 'Giày Thông Tuệ', i: '🩴', p: 800, t: 2, from: ['giay'], boot: 1, ms: 25, cdr: .15 },
+  giaykhang: { n: 'Giày Kháng Phép', i: '🧦', p: 750, t: 2, from: ['giay'], boot: 1, ms: 25, mr: 25 },
+  phongthan: { n: 'Giày Phong Thần', i: '🌬️', p: 1000, t: 2, from: ['giay', 'dao'], boot: 1, ms: 30, as: .2 },
+  // ---- hiếm (ghép từ đồ cơ bản) ----
+  aochoang: { n: 'Áo Choàng Phép', i: '🧥', p: 1100, t: 2, from: ['aovai', 'dai'], mr: 41, hp: 174, cdr: .1 },
+  hutmau: { n: 'Huyết Kiếm', i: '🩸', p: 1000, t: 2, from: ['kiem', 'dao'], atk: 27, ls: .15 },
+  tritue: { n: 'Sách Trí Tuệ', i: '📘', p: 1020, t: 2, from: ['truong', 'ngoc'], ap: 36, cdr: .2, mp: 204 },
+  khien: { n: 'Khiên Thép', i: '🛡️', p: 1050, t: 2, from: ['giap', 'dai'], armor: 34, hp: 252, cdr: .1 },
+  cuongcung: { n: 'Cuồng Cung', i: '🏹', p: 1000, t: 2, from: ['dao', 'khuyen'], as: .4, crit: .2 },
+  matna: { n: 'Mặt Nạ Sát Thủ', i: '🎭', p: 1050, t: 2, from: ['kiem', 'kiem'], atk: 24, ms: 15, pen: .15, cdr: .1 },
+  luoihai: { n: 'Lưỡi Hái Bóng Đêm', i: '🌙', p: 1000, t: 2, from: ['kiem', 'ngoc'], atk: 29, cdr: .15 },
+  ngochon: { n: 'Ngọc Hút Hồn', i: '💜', p: 1120, t: 2, from: ['truong', 'dai'], ap: 42, vamp: .15 },
+  daychuyen: { n: 'Dây Chuyền Thánh', i: '📿', p: 1100, t: 2, from: ['dai', 'aovai'], hp: 200, mr: 25, cdr: .15, mp: 150 },
+  giapbang: { n: 'Giáp Băng', i: '🧊', p: 950, t: 2, from: ['giap', 'ngoc'], armor: 33, mp: 183, cdr: .1 },
+  // ---- huyền thoại (ghép từ đồ hiếm + cơ bản) ----
+  xuyengiap: { n: 'Kiếm Xuyên Giáp', i: '🔱', p: 1750, t: 3, from: ['matna', 'kiem'], atk: 42, pen: .3, cdr: .1 },
+  daidao: { n: 'Đại Đao', i: '⚔️', p: 1750, t: 3, from: ['matna', 'khuyen'], atk: 58, crit: .2 },
+  nguyetcung: { n: 'Cung Trăng Khuyết', i: '🎯', p: 1700, t: 3, from: ['cuongcung', 'kiem'], atk: 35, as: .3, crit: .25 },
+  truonghu: { n: 'Trượng Hư Không', i: '🔮', p: 1740, t: 3, from: ['tritue', 'truong'], ap: 70, mpen: .3, cdr: .1 },
+  mu: { n: 'Mũ Phù Thủy', i: '🎩', p: 1840, t: 3, from: ['ngochon', 'truong'], ap: 98 },
+  tuongthan: { n: 'Tượng Thần Hộ Mệnh', i: '🗿', p: 1750, t: 3, from: ['khien', 'aovai'], hp: 424, armor: 32, mr: 32 },
+  hoangkiem: { n: 'Kiếm Hoàng Hôn', i: '🌇', p: 1650, t: 3, from: ['hutmau', 'dao'], atk: 46, as: .15, ls: .1 },
+  loiphu: { n: 'Lôi Phù', i: '🧿', p: 1650, t: 3, from: ['cuongcung', 'dao'], as: .35, crit: .15, spark: 1 },
+  riuden: { n: 'Rìu Đen', i: '🪓', p: 1800, t: 3, from: ['matna', 'dai'], atk: 42, hp: 318, pen: .15, cdr: .15 },
+  dongho: { n: 'Đồng Hồ Cát', i: '⌛', p: 1670, t: 3, from: ['tritue', 'giap'], ap: 65, armor: 43, cdr: .1 },
+  mutu: { n: 'Mũ Tử Thần', i: '☠️', p: 2160, t: 3, from: ['tritue', 'truong', 'truong'], ap: 119, mpen: .1 },
+  khiencu: { n: 'Khiên Cổ Thần', i: '🏺', p: 1800, t: 3, from: ['daychuyen', 'aovai'], hp: 420, mr: 60, cdr: .1 },
+  giapthien: { n: 'Giáp Thiên Thần', i: '👼', p: 1700, t: 3, from: ['khien', 'giap'], hp: 266, armor: 48, guard: 1 },
+  timbang: { n: 'Trái Tim Băng', i: '💙', p: 1600, t: 3, from: ['giapbang', 'ngoc'], armor: 53, mp: 267, cdr: .2 },
+  longgiap: { n: 'Long Giáp', i: '🐲', p: 2450, t: 3, from: ['khien', 'aochoang'], hp: 525, armor: 58, mr: 35 },
+  thienthu: { n: 'Thiên Thư', i: '📜', p: 1670, t: 3, from: ['tritue', 'ngoc'], ap: 66, cdr: .2, mp: 176 },
+  tinhkiem: { n: 'Tinh Kiếm', i: '🌟', p: 1700, t: 3, from: ['hutmau', 'khuyen'], atk: 42, crit: .25, ls: .08 },
+  hacngoc: { n: 'Hắc Ngọc', i: '🖤', p: 1770, t: 3, from: ['tritue', 'dai'], ap: 73, mpen: .2, hp: 156 },
+  buahotam: { n: 'Bùa Hộ Tâm', i: '🍀', p: 1750, t: 3, from: ['daychuyen', 'giap'], hp: 324, armor: 26, mr: 39, cdr: .15 },
+  loicung: { n: 'Cung Sấm Sét', i: '🌩️', p: 1700, t: 3, from: ['cuongcung', 'khuyen'], as: .4, crit: .2, spark: 1 },
+  nanhdoc: { n: 'Nanh Độc', i: '🦷', p: 1700, t: 3, from: ['matna', 'dao'], atk: 42, pen: .15, rot: 1 },
+  dochhuyet: { n: 'Độc Huyết Trượng', i: '🧪', p: 1870, t: 3, from: ['ngochon', 'dai'], ap: 72, hp: 288, rot: 1 },
+  giapgai: { n: 'Giáp Gai', i: '🌵', p: 1700, t: 3, from: ['khien', 'giap'], armor: 72, thorns: .25 },
+  binh: { n: 'Bình Máu', i: '🧃', p: 50, t: 0, pot: 1 },
 };
 // nhóm trang bị để lọc trong cửa hàng
-const itemCat = it => it.ms ? 'boot' : (it.atk || it.as || it.crit || it.pen) ? 'atk' : (it.ap || it.mpen || it.vamp) ? 'ap' : (it.armor || it.mr || it.hp || it.thorns) ? 'def' : 'ap';
+const itemCat = it => it.boot ? 'boot' : (it.atk || it.as || it.crit || it.pen) ? 'atk' : (it.ap || it.mpen || it.vamp) ? 'ap' : (it.armor || it.mr || it.hp || it.thorns) ? 'def' : 'ap';
 const STAT_TXT = { atk: v => `+${v} sát thương`, ap: v => `+${v} phép`, armor: v => `+${v} giáp`, mr: v => `+${v} kháng phép`,
   hp: v => `+${v} máu`, mp: v => `+${v} năng lượng`, ms: v => `+${v} tốc chạy`, as: v => `+${Math.round(v * 100)}% tốc đánh`,
   ls: v => `hút máu ${Math.round(v * 100)}%`, cdr: v => `-${Math.round(v * 100)}% hồi chiêu`, crit: v => `+${Math.round(v * 100)}% chí mạng`,
@@ -905,7 +923,7 @@ const sc = (h, b, pl, ad, ap) => Math.round(b + pl * (skLv(h) - 1) + ad * atkOf(
 const HEROES = [
   { id: 'phong', name: 'Phong Vân', role: 'Đấu sĩ', icon: '⚔️', lore: 'Kiếm khách lướt như gió, thích lao vào giữa trận.',
     hp: 650, hpG: 98, mp: 280, mpG: 30, atk: 64, atkG: 4.2, armor: 32, armorG: 3.4, mr: 30, mrG: 1.3, as: .68, asG: .025, range: 24, ms: 122,
-    build: ['kiem', 'giaysat', 'xuyengiap', 'giapbang', 'tuongthan', 'daidao'],
+    build: ['giaysat', 'xuyengiap', 'timbang', 'tuongthan', 'daidao', 'riuden'],
     skills: [
       { n: 'Phong Trảm', ic: '💨', cd: 7, mana: 40, range: 280, shape: 'line', w: 60, ai: 'enemy', farm: true,
         d: h => `Lướt 280, chém mọi kẻ địch trên đường ${sc(h, 60, 22, .8, 0)} sát thương vật lý.`,
@@ -922,7 +940,7 @@ const HEROES = [
     ] },
   { id: 'anh', name: 'Ảnh Sát', role: 'Sát thủ', icon: '🗡️', lore: 'Sát thủ bóng đêm, tàng hình áp sát và kết liễu mục tiêu yếu máu.',
     hp: 560, hpG: 86, mp: 260, mpG: 28, atk: 66, atkG: 4.4, armor: 26, armorG: 3, mr: 30, mrG: 1.1, as: .7, asG: .03, range: 24, ms: 126,
-    build: ['kiem', 'giay', 'matna', 'luoihai', 'xuyengiap', 'daidao'],
+    build: ['giaytt', 'xuyengiap', 'daidao', 'riuden', 'tinhkiem', 'hoangkiem'],
     skills: [
       { n: 'Ảnh Bộ', ic: '🌑', cd: 6, mana: 35, range: 300, shape: 'line', w: 50, ai: 'enemy', farm: true,
         d: h => `Lướt 300 xuyên qua kẻ địch, gây ${sc(h, 55, 24, .9, 0)} sát thương vật lý.`,
@@ -944,7 +962,7 @@ const HEROES = [
     ] },
   { id: 'hoa', name: 'Hỏa Linh', role: 'Pháp sư', icon: '🔥', lore: 'Pháp sư lửa, dồn sát thương lớn từ xa.',
     hp: 540, hpG: 85, mp: 480, mpG: 40, atk: 52, atkG: 3, armor: 22, armorG: 3, mr: 30, mrG: 1, as: .62, asG: .015, range: 175, ms: 118,
-    build: ['truong', 'giayphep', 'tritue', 'truonghu', 'mu', 'aochoang'],
+    build: ['giayphep', 'truonghu', 'mu', 'thienthu', 'mutu', 'khiencu'],
     skills: [
       { n: 'Hỏa Tiễn', ic: '☄️', cd: 5, mana: 50, range: 480, shape: 'line', w: 26, ai: 'enemy', speed: 700,
         d: h => `Bắn cầu lửa trúng kẻ địch đầu tiên, gây ${sc(h, 80, 30, 0, .75)} sát thương phép.`,
@@ -962,7 +980,7 @@ const HEROES = [
     ] },
   { id: 'tien', name: 'Tinh Tiễn', role: 'Xạ thủ', icon: '🏹', lore: 'Cung thủ tinh tú, càng về sau càng mạnh.',
     hp: 560, hpG: 88, mp: 300, mpG: 30, atk: 62, atkG: 4.5, armor: 24, armorG: 3, mr: 30, mrG: 1, as: .72, asG: .035, range: 185, ms: 120,
-    build: ['dao', 'giay', 'hutmau', 'cuongcung', 'nguyetcung', 'xuyengiap'],
+    build: ['phongthan', 'nguyetcung', 'hoangkiem', 'loicung', 'tinhkiem', 'xuyengiap'],
     skills: [
       { n: 'Xuyên Tâm Tiễn', ic: '➶', cd: 6, mana: 40, range: 560, shape: 'line', w: 26, ai: 'enemy', farm: true, speed: 1100,
         d: h => `Bắn mũi tên xuyên mọi kẻ địch trên đường, gây ${sc(h, 45, 20, 1, 0)} sát thương vật lý.`,
@@ -982,7 +1000,7 @@ const HEROES = [
     ] },
   { id: 'thach', name: 'Thạch Vệ', role: 'Đỡ đòn', icon: '🗿', lore: 'Người khổng lồ đá, che chắn đồng đội và khống chế.',
     hp: 720, hpG: 110, mp: 300, mpG: 30, atk: 58, atkG: 3.5, armor: 40, armorG: 4, mr: 34, mrG: 1.6, as: .62, asG: .02, range: 24, ms: 118,
-    build: ['giap', 'giaysat', 'dai', 'giapbang', 'giapgai', 'tuongthan'],
+    build: ['giaysat', 'giapgai', 'timbang', 'longgiap', 'tuongthan', 'giapthien'],
     skills: [
       { n: 'Địa Chấn Quyền', ic: '🪨', cd: 9, mana: 50, range: 360, shape: 'line', w: 50, ai: 'enemy', speed: 1000,
         d: h => `Đấm sóng đá xuyên thẳng, gây ${sc(h, 50, 20, 0, .4) + Math.round(h.maxHp * .04)} sát thương phép, choáng 0.8 giây.`,
@@ -1000,7 +1018,7 @@ const HEROES = [
     ] },
   { id: 'nguyet', name: 'Nguyệt Hoa', role: 'Hỗ trợ', icon: '🌙', lore: 'Thánh nữ ánh trăng, hồi máu và bảo vệ đồng đội.',
     hp: 560, hpG: 85, mp: 450, mpG: 40, atk: 50, atkG: 3, armor: 24, armorG: 3, mr: 30, mrG: 1, as: .63, asG: .015, range: 175, ms: 120,
-    build: ['ngoc', 'giayphep', 'daychuyen', 'tritue', 'ngochon', 'tuongthan'],
+    build: ['giaytt', 'thienthu', 'buahotam', 'khiencu', 'dongho', 'tuongthan'],
     skills: [
       { n: 'Nguyệt Quang', ic: '💚', cd: 8, mana: 60, range: 480, shape: 'ally', ai: 'ally',
         d: h => `Hồi ${sc(h, 70, 26, 0, .45)} máu cho đồng đội gần chuột nhất (hoặc bản thân).`,
@@ -1018,7 +1036,7 @@ const HEROES = [
     ] },
   { id: 'xich', name: 'Thiết Xích', role: 'Hỗ trợ', icon: '🪝', lore: 'Người gác ngục dùng xích sắt kéo kẻ địch vào chỗ chết.',
     hp: 620, hpG: 95, mp: 330, mpG: 32, atk: 52, atkG: 3, armor: 30, armorG: 3.5, mr: 30, mrG: 1.3, as: .63, asG: .015, range: 26, ms: 120,
-    build: ['giap', 'giaysat', 'daychuyen', 'giapbang', 'tuongthan', 'aochoang'],
+    build: ['giaysat', 'buahotam', 'timbang', 'tuongthan', 'khiencu', 'giapthien'],
     skills: [
       { n: 'Xích Câu', ic: '🪝', cd: 13, mana: 60, range: 560, shape: 'line', w: 34, ai: 'enemy', speed: 1600,
         d: h => `Phóng xích, kẻ địch đầu tiên chịu ${sc(h, 80, 32, 0, .5)} sát thương phép, bị kéo về sát bạn và choáng 0.5 giây.`,
@@ -1036,7 +1054,7 @@ const HEROES = [
     ] },
   { id: 'bang', name: 'Băng Cơ', role: 'Pháp sư', icon: '❄️', lore: 'Nữ pháp sư băng giá, khóa chân kẻ địch từ xa.',
     hp: 530, hpG: 84, mp: 460, mpG: 40, atk: 50, atkG: 3, armor: 22, armorG: 3, mr: 30, mrG: 1, as: .62, asG: .015, range: 175, ms: 117,
-    build: ['truong', 'giaytt', 'tritue', 'truonghu', 'mu', 'aochoang'],
+    build: ['giaytt', 'truonghu', 'thienthu', 'mu', 'mutu', 'dongho'],
     skills: [
       { n: 'Băng Tiễn', ic: '🧊', cd: 9, mana: 60, range: 560, shape: 'line', w: 32, ai: 'enemy', speed: 950,
         d: h => `Mũi băng trúng kẻ địch đầu tiên: ${sc(h, 80, 32, 0, .7)} sát thương phép và đóng băng 1.1 giây.`,
@@ -1054,7 +1072,7 @@ const HEROES = [
     ] },
   { id: 'ho', name: 'Lôi Hổ', role: 'Đấu sĩ', icon: '🐯', lore: 'Mãnh hổ mang sấm sét, vồ mồi trong rừng sâu.',
     hp: 640, hpG: 96, mp: 280, mpG: 30, atk: 63, atkG: 4.1, armor: 30, armorG: 3.3, mr: 30, mrG: 1.3, as: .69, asG: .025, range: 26, ms: 124,
-    build: ['kiem', 'giaysat', 'hutmau', 'giapbang', 'xuyengiap', 'tuongthan'],
+    build: ['giaysat', 'hoangkiem', 'timbang', 'xuyengiap', 'riuden', 'tuongthan'],
     skills: [
       { n: 'Hổ Vồ', ic: '🐾', cd: 8, mana: 40, range: 380, shape: 'circle', rad: 100, ai: 'enemy', farm: true,
         d: h => `Vồ tới điểm chọn, gây ${sc(h, 60, 26, .9, 0)} sát thương vật lý quanh chỗ đáp và làm chậm 30%.`,
@@ -1071,7 +1089,7 @@ const HEROES = [
     ] },
   { id: 'phao', name: 'Hỏa Pháo', role: 'Xạ thủ', icon: '💥', lore: 'Cô nàng mê thuốc nổ, càng loạn càng vui. Hạ gục ai là phấn khích chạy nhanh.',
     hp: 540, hpG: 86, mp: 300, mpG: 32, atk: 60, atkG: 4.3, armor: 24, armorG: 3, mr: 30, mrG: 1, as: .68, asG: .03, range: 200, ms: 120,
-    build: ['dao', 'giay', 'cuongcung', 'hutmau', 'nguyetcung', 'xuyengiap'],
+    build: ['phongthan', 'loiphu', 'hoangkiem', 'nguyetcung', 'tinhkiem', 'xuyengiap'],
     onTakedown: h => { buff(h, 'ms', .5, 3); buff(h, 'as', .3, 3); floatTxt(h.x, h.y - 50, 'Phấn khích!', '#ff8787'); },
     skills: [
       { n: 'Súng Liên Thanh', ic: '🔫', cd: 10, mana: 30, shape: 'self', rad: 0, ai: 'self',
@@ -1092,7 +1110,7 @@ const HEROES = [
     ] },
   { id: 'lang', name: 'Lãng Khách', role: 'Đấu sĩ', icon: '🌪️', lore: 'Kiếm khách lang thang theo gió, chém nhanh như lốc. Có sẵn 15% chí mạng.',
     hp: 590, hpG: 90, mp: 0, mpG: 0, atk: 62, atkG: 4, armor: 28, armorG: 3.2, mr: 30, mrG: 1.2, as: .7, asG: .03, range: 28, ms: 125, crit: .15,
-    build: ['dao', 'giay', 'cuongcung', 'hutmau', 'daidao', 'tuongthan'],
+    build: ['phongthan', 'loiphu', 'hoangkiem', 'daidao', 'tinhkiem', 'tuongthan'],
     skills: [
       { n: 'Phong Đao', ic: '🗡️', cd: 4, mana: 0, range: 320, shape: 'line', w: 50, ai: 'enemy', farm: true,
         d: h => `Đâm thẳng ${sc(h, 30, 22, 1, 0)} sát thương vật lý. Trúng 2 lần liên tiếp thì lần thứ 3 tung lốc xoáy bay xa 700, hất tung (choáng 0.9 giây) mọi kẻ địch trên đường.`,
@@ -1120,7 +1138,7 @@ const HEROES = [
     ] },
   { id: 'huyet', name: 'Huyết Ma', role: 'Đấu sĩ', icon: '🩸', lore: 'Ma kiếm khát máu, càng đánh càng khỏe. Hồi máu bằng 20% sát thương kỹ năng.',
     hp: 650, hpG: 100, mp: 0, mpG: 0, atk: 66, atkG: 4.4, armor: 33, armorG: 3.5, mr: 30, mrG: 1.3, as: .65, asG: .02, range: 30, ms: 122, vamp: .2,
-    build: ['kiem', 'giaysat', 'luoihai', 'xuyengiap', 'tuongthan', 'daidao'],
+    build: ['giaysat', 'riuden', 'xuyengiap', 'hoangkiem', 'tuongthan', 'daidao'],
     skills: [
       { n: 'Huyết Trảm', ic: '🗡️', cd: 6, mana: 0, range: 220, shape: 'circle', rad: 110, ai: 'enemy', farm: true,
         d: h => `Vung ma kiếm xuống vùng chọn sau 0.35 giây: ${sc(h, 70, 30, 1.1, 0)} sát thương vật lý. Kẻ địch ở mép ngoài chịu thêm 50% và bị choáng 0.5 giây.`,
@@ -1139,7 +1157,7 @@ const HEROES = [
     ] },
   { id: 'aoho', name: 'Ảo Hồ', role: 'Pháp sư', icon: '🦊', lore: 'Hồ ly chín đuôi, mê hoặc con mồi rồi lướt đi như ảo ảnh.',
     hp: 540, hpG: 85, mp: 450, mpG: 38, atk: 50, atkG: 3, armor: 22, armorG: 3, mr: 30, mrG: 1, as: .64, asG: .015, range: 175, ms: 122,
-    build: ['truong', 'giayphep', 'ngochon', 'truonghu', 'mu', 'aochoang'],
+    build: ['giayphep', 'hacngoc', 'truonghu', 'mu', 'mutu', 'khiencu'],
     skills: [
       { n: 'Hồ Châu', ic: '🔮', cd: 6, mana: 60, range: 520, shape: 'line', w: 40, ai: 'enemy', farm: true, speed: 900,
         d: h => `Ném hồ châu xuyên qua kẻ địch (${sc(h, 60, 26, 0, .5)} sát thương phép) rồi bay ngược về, gây thêm chừng đó sát thương chuẩn.`,
@@ -1166,7 +1184,7 @@ const HEROES = [
     ] },
   { id: 'nguu', name: 'Hoàng Ngưu', role: 'Đỡ đòn', icon: '🐂', lore: 'Trâu thần giữ cổng, húc văng mọi thứ cản đường.',
     hp: 700, hpG: 110, mp: 300, mpG: 32, atk: 55, atkG: 3.5, armor: 36, armorG: 3.8, mr: 32, mrG: 1.5, as: .62, asG: .015, range: 28, ms: 118,
-    build: ['giap', 'giaysat', 'dai', 'giapgai', 'khien', 'tuongthan'],
+    build: ['giaysat', 'giapgai', 'longgiap', 'giapthien', 'tuongthan', 'khiencu'],
     skills: [
       { n: 'Ngưu Xung', ic: '🐂', cd: 12, mana: 60, range: 400, shape: 'line', w: 60, ai: 'enemy',
         d: h => `Húc thẳng 400: mỗi kẻ địch trúng phải chịu ${sc(h, 70, 28, 0, .5)} sát thương phép và bị hất tung 0.75 giây.`,
@@ -1183,7 +1201,7 @@ const HEROES = [
     ] },
   { id: 'phuong', name: 'Viêm Phượng', role: 'Pháp sư', icon: '🪶', lore: 'Phượng hoàng lửa, thiêu rụi trận địa bằng lông vũ cháy.',
     hp: 530, hpG: 85, mp: 470, mpG: 40, atk: 50, atkG: 3, armor: 22, armorG: 3, mr: 30, mrG: 1, as: .62, asG: .015, range: 175, ms: 118,
-    build: ['truong', 'giaytt', 'tritue', 'ngochon', 'mu', 'truonghu'],
+    build: ['giaytt', 'thienthu', 'hacngoc', 'mu', 'truonghu', 'mutu'],
     skills: [
       { n: 'Lông Lửa', ic: '🪶', cd: 7, mana: 55, range: 600, shape: 'line', w: 40, ai: 'enemy', farm: true, speed: 1000,
         d: h => `Phóng lông vũ xuyên qua kẻ địch: ${sc(h, 70, 28, 0, .6)} sát thương phép và thiêu đốt thêm 30% trong 3 giây.`,
@@ -1201,7 +1219,7 @@ const HEROES = [
     ] },
   { id: 'da', name: 'Dạ Hành', role: 'Xạ thủ', icon: '🦇', lore: 'Thợ săn bóng đêm. Mỗi đòn đánh thứ 3 lên cùng mục tiêu gây sát thương chuẩn theo máu tối đa.',
     hp: 530, hpG: 85, mp: 260, mpG: 28, atk: 60, atkG: 4.2, armor: 23, armorG: 3, mr: 30, mrG: 1, as: .7, asG: .035, range: 180, ms: 122,
-    build: ['dao', 'giay', 'hutmau', 'cuongcung', 'nguyetcung', 'xuyengiap'],
+    build: ['phongthan', 'nguyetcung', 'hoangkiem', 'loicung', 'tinhkiem', 'xuyengiap'],
     onHit: (h, t) => { if (h.boltT !== t) { h.boltT = t; h.boltN = 0; } if (++h.boltN >= 3) { h.boltN = 0; hurt(h, t, 20 + 3 * h.lvl + t.maxHp * (t.isStruct ? 0 : .06), 'true'); ringFx(t.x, t.y, t.r + 8, '#e5dbff', .4); } },
     skills: [
       { n: 'Lộn Nhào', ic: '🤸', cd: 4, mana: 25, range: 230, shape: 'line', w: 30, ai: 'escape',
@@ -1224,7 +1242,7 @@ const HEROES = [
 
   { id: 'loi', name: 'Lôi Thần', role: 'Pháp sư', icon: '⚡', lore: 'Pháp sư sấm sét, tia chớp nảy từ kẻ địch này sang kẻ địch khác.',
     hp: 540, hpG: 82, mp: 420, mpG: 38, atk: 52, atkG: 3, armor: 22, armorG: 3, mr: 30, mrG: 1, as: .64, asG: .015, range: 190, ms: 120,
-    build: ['truong', 'giayphep', 'tritue', 'loiphu', 'truonghu', 'mutu'],
+    build: ['giayphep', 'loiphu', 'truonghu', 'thienthu', 'mu', 'mutu'],
     skills: [
       { n: 'Xích Lôi', ic: '🌩️', cd: 6, mana: 50, range: 560, shape: 'line', w: 26, ai: 'enemy', speed: 1300, farm: true,
         d: h => `Phóng tia sét: ${sc(h, 70, 28, 0, .55)} sát thương phép, rồi nảy sang 2 kẻ địch gần đó (60% sát thương).`,
@@ -1246,7 +1264,7 @@ const HEROES = [
     ] },
   { id: 'sa', name: 'Sa Vương', role: 'Đỡ đòn', icon: '🦂', lore: 'Vua bọ cạp sa mạc, lao vào giữa đội địch rồi chôn vùi tất cả trong cát.',
     hp: 640, hpG: 105, mp: 300, mpG: 32, atk: 58, atkG: 3.6, armor: 34, armorG: 3.8, mr: 32, mrG: 1.4, as: .62, asG: .02, range: 26, ms: 118,
-    build: ['giap', 'giaysat', 'khien', 'giapthien', 'giapgai', 'tuongthan'],
+    build: ['giaysat', 'giapthien', 'giapgai', 'timbang', 'tuongthan', 'longgiap'],
     skills: [
       { n: 'Càn Cát', ic: '🏜️', cd: 10, mana: 50, range: 380, shape: 'line', w: 50, ai: 'enemy', farm: true,
         d: h => `Lao tới 380, kẻ địch bị lướt qua chịu ${sc(h, 60, 25, .4, 0)} + 3% máu tối đa của bạn sát thương vật lý và choáng 0.6 giây.`,
@@ -1263,7 +1281,7 @@ const HEROES = [
     ] },
   { id: 'quy', name: 'U Quỷ', role: 'Sát thủ', icon: '👺', lore: 'Ác quỷ mặt nạ đỏ, ẩn mình trong rừng rồi đoạt mạng kẻ yếu máu.',
     hp: 560, hpG: 88, mp: 260, mpG: 30, atk: 66, atkG: 4.4, armor: 26, armorG: 3.2, mr: 30, mrG: 1.2, as: .68, asG: .03, range: 24, ms: 124,
-    build: ['kiem', 'giay', 'matna', 'hoangkiem', 'luoihai', 'riuden'],
+    build: ['giaytt', 'xuyengiap', 'hoangkiem', 'riuden', 'daidao', 'tinhkiem'],
     skills: [
       { n: 'Quỷ Trảo', ic: '🩸', cd: 7, mana: 35, range: 350, shape: 'line', w: 50, ai: 'enemy', farm: true,
         d: h => `Lướt 350, cào ${sc(h, 60, 28, .8, 0)} sát thương vật lý lên kẻ địch trên đường.`,
@@ -1282,7 +1300,7 @@ const HEROES = [
     ] },
   { id: 'thuy', name: 'Thủy Tiên', role: 'Hỗ trợ', icon: '🧜', lore: 'Tiên cá điều khiển dòng nước, nhốt kẻ địch trong bong bóng và che chở đồng đội.',
     hp: 540, hpG: 82, mp: 440, mpG: 40, atk: 48, atkG: 3, armor: 24, armorG: 3, mr: 30, mrG: 1, as: .63, asG: .015, range: 180, ms: 120,
-    build: ['ngoc', 'giayphep', 'daychuyen', 'dongho', 'khiencu', 'tuongthan'],
+    build: ['giaytt', 'buahotam', 'dongho', 'khiencu', 'tuongthan', 'thienthu'],
     skills: [
       { n: 'Bong Bóng', ic: '🫧', cd: 11, mana: 60, range: 560, shape: 'line', w: 34, ai: 'enemy', speed: 900,
         d: h => `Thả bong bóng: kẻ địch đầu tiên chịu ${sc(h, 55, 22, 0, .45)} sát thương phép và bị nhốt (choáng) 1.3 giây.`,
@@ -1299,7 +1317,7 @@ const HEROES = [
     ] },
   { id: 'phi', name: 'Phi Nhận', role: 'Xạ thủ', icon: '🪃', lore: 'Xạ thủ dùng lưỡi đao bay, ném đi rồi gọi về, cắt qua mọi thứ hai lần.',
     hp: 540, hpG: 86, mp: 290, mpG: 30, atk: 60, atkG: 4.4, armor: 23, armorG: 3, mr: 30, mrG: 1, as: .7, asG: .035, range: 190, ms: 121,
-    build: ['dao', 'giay', 'hutmau', 'loiphu', 'nguyetcung', 'hoangkiem'],
+    build: ['phongthan', 'loiphu', 'nguyetcung', 'hoangkiem', 'tinhkiem', 'loicung'],
     skills: [
       { n: 'Phi Hồi', ic: '🪃', cd: 7, mana: 40, range: 600, shape: 'line', w: 34, ai: 'enemy', speed: 1100, farm: true,
         d: h => `Ném lưỡi đao xuyên qua kẻ địch rồi bay về: mỗi lần trúng ${sc(h, 40, 22, .9, 0)} sát thương vật lý.`,
@@ -1318,7 +1336,7 @@ const HEROES = [
     ] },
   { id: 'thiet', name: 'Thiết Quyền', role: 'Đấu sĩ', icon: '🥊', lore: 'Võ sư tay thép, ra đòn liên hoàn sau mỗi chiêu và nhảy vào giữa trận.',
     hp: 620, hpG: 95, mp: 280, mpG: 30, atk: 64, atkG: 4, armor: 30, armorG: 3.4, mr: 32, mrG: 1.3, as: .66, asG: .025, range: 24, ms: 122,
-    build: ['kiem', 'giaysat', 'riuden', 'khien', 'giapthien', 'tuongthan'],
+    build: ['giaysat', 'riuden', 'giapthien', 'tuongthan', 'longgiap', 'hoangkiem'],
     skills: [
       { n: 'Trọng Quyền', ic: '👊', cd: 7, mana: 35, range: 260, shape: 'line', w: 50, ai: 'enemy', farm: true,
         d: h => `Lao tới 260, đấm ${sc(h, 70, 30, .9, 0)} sát thương vật lý và hất lùi kẻ địch trên đường.`,
@@ -1335,7 +1353,7 @@ const HEROES = [
     ] },
   { id: 'xa', name: 'Độc Xà', role: 'Sát thủ', icon: '🐍', lore: 'Sát thủ rừng sâu, mọi nhát dao đều tẩm nọc rắn ngấm dần vào máu kẻ địch.',
     hp: 570, hpG: 88, mp: 270, mpG: 28, atk: 65, atkG: 4.3, armor: 27, armorG: 3.1, mr: 30, mrG: 1.1, as: .7, asG: .03, range: 24, ms: 126,
-    build: ['kiem', 'giay', 'nanhdoc', 'matna', 'luoihai', 'tinhkiem'],
+    build: ['giaytt', 'nanhdoc', 'xuyengiap', 'tinhkiem', 'daidao', 'riuden'],
     skills: [
       { n: 'Xà Kích', ic: '🦎', cd: 7, mana: 40, range: 300, shape: 'line', w: 55, ai: 'enemy', farm: true,
         d: h => `Trườn tới 300, cắn mọi kẻ địch trên đường ${sc(h, 55, 24, .85, 0)} sát thương vật lý và làm chậm 25%.`,
@@ -1355,7 +1373,7 @@ const HEROES = [
     ] },
   { id: 'moc', name: 'Mộc Linh', role: 'Đỡ đòn', icon: '🌳', lore: 'Linh hồn cây cổ thụ thức tỉnh, dùng rễ trói chân kẻ địch và che chở đồng đội.',
     hp: 680, hpG: 105, mp: 320, mpG: 32, atk: 56, atkG: 3.2, armor: 34, armorG: 3.6, mr: 32, mrG: 1.4, as: .62, asG: .02, range: 26, ms: 117,
-    build: ['giap', 'giaykhang', 'buahotam', 'longgiap', 'tuongthan', 'khiencu'],
+    build: ['giaykhang', 'buahotam', 'longgiap', 'tuongthan', 'khiencu', 'giapgai'],
     skills: [
       { n: 'Rễ Trói', ic: '🌱', cd: 10, mana: 55, range: 620, shape: 'line', w: 40, ai: 'enemy', speed: 900,
         d: h => `Phóng rễ cây: kẻ địch đầu tiên chịu ${sc(h, 60, 24, 0, .5)} + 3% máu tối đa của bạn thành sát thương phép và bị trói (choáng) 1.2 giây.`,
@@ -1377,7 +1395,7 @@ const HEROES = [
     ] },
   { id: 'cam', name: 'Thiên Cầm', role: 'Pháp sư', icon: '🎻', lore: 'Nhạc sư phiêu bạt, tiếng đàn có thể ru đồng đội và xé nát kẻ thù.',
     hp: 530, hpG: 84, mp: 470, mpG: 40, atk: 50, atkG: 3, armor: 22, armorG: 3, mr: 30, mrG: 1, as: .63, asG: .015, range: 180, ms: 118,
-    build: ['truong', 'giayphep', 'thienthu', 'hacngoc', 'mu', 'aochoang'],
+    build: ['giayphep', 'thienthu', 'hacngoc', 'mu', 'mutu', 'khiencu'],
     skills: [
       { n: 'Sóng Âm', ic: '🎵', cd: 6, mana: 50, range: 650, shape: 'line', w: 40, ai: 'enemy', farm: true, speed: 900,
         d: h => `Gảy dây đàn tạo sóng âm xuyên mọi kẻ địch trên đường: ${sc(h, 65, 26, 0, .6)} sát thương phép.`,
@@ -1398,7 +1416,7 @@ const HEROES = [
     ] },
   { id: 'ung', name: 'Ưng Nhãn', role: 'Xạ thủ', icon: '🦅', lore: 'Xạ thủ bắn tỉa với đôi mắt chim ưng, hạ mục tiêu từ khoảng cách không ai ngờ.',
     hp: 550, hpG: 86, mp: 290, mpG: 30, atk: 63, atkG: 4.5, armor: 23, armorG: 3, mr: 30, mrG: 1, as: .66, asG: .03, range: 215, ms: 119,
-    build: ['dao', 'phongthan', 'hutmau', 'tinhkiem', 'loicung', 'xuyengiap'],
+    build: ['phongthan', 'tinhkiem', 'loicung', 'hoangkiem', 'nguyetcung', 'xuyengiap'],
     skills: [
       { n: 'Đạn Xuyên Giáp', ic: '💥', cd: 7, mana: 40, range: 750, shape: 'line', w: 24, ai: 'enemy', farm: true, speed: 1700,
         d: h => `Bắn viên đạn xuyên mọi kẻ địch trên đường: ${sc(h, 50, 22, 1, 0)} sát thương vật lý.`,
@@ -1418,7 +1436,7 @@ const HEROES = [
     ] },
   { id: 'ky', name: 'Thánh Kỵ', role: 'Đấu sĩ', icon: '⚜️', lore: 'Hiệp sĩ mang chùy thánh, vừa trừng phạt kẻ ác vừa tự chữa lành giữa trận chiến.',
     hp: 660, hpG: 100, mp: 300, mpG: 30, atk: 62, atkG: 4, armor: 33, armorG: 3.5, mr: 31, mrG: 1.3, as: .66, asG: .025, range: 26, ms: 121,
-    build: ['kiem', 'giaysat', 'riuden', 'longgiap', 'giapthien', 'tuongthan'],
+    build: ['giaysat', 'riuden', 'longgiap', 'giapthien', 'tuongthan', 'hoangkiem'],
     skills: [
       { n: 'Thánh Chùy', ic: '🔨', cd: 8, mana: 40, range: 260, shape: 'line', w: 55, ai: 'enemy', farm: true,
         d: h => `Xông tới 260, nện mọi kẻ địch trên đường ${sc(h, 60, 26, .85, 0)} sát thương vật lý và làm chậm 35%.`,
@@ -1839,18 +1857,61 @@ function shareXP(dead, xp) {
   near.forEach(h => gainXP(h, near.length > 1 ? xp * 1.3 / near.length : xp));
 }
 const atBase = h => dist(h, FOUNT[h.team]) < 520;
+/* Ghép đồ kiểu LMHT: món có "from" dùng các món con đang có, chỉ trả phần còn thiếu + phí ghép. */
+const isBoot = id => !!ITEMS[id] && !!ITEMS[id].boot;
+function buyPlan(h, id) {
+  const it = ITEMS[id], used = [];
+  const fee = x => ITEMS[x].p - (ITEMS[x].from || []).reduce((t, c) => t + ITEMS[c].p, 0);
+  const need = x => { const k = h.items.findIndex((y, j) => y === x && !used.includes(j)); if (k >= 0) { used.push(k); return 0; }
+    return fee(x) + (ITEMS[x].from || []).reduce((t, c) => t + need(c), 0); };
+  const cost = it.pot ? it.p : fee(id) + (it.from || []).reduce((t, c) => t + need(c), 0);
+  return { cost, used, slots: it.pot ? h.items.length : h.items.length - used.length + 1 };
+}
+function shopBlock(h, id) {   // lý do không mua được (rỗng = mua được)
+  const it = ITEMS[id]; if (!it) return 'x';
+  if (!(atBase(h) || h.dead)) return 'Chỉ mua được ở nhà';
+  if (it.pot) return (h.pots || 0) >= 5 ? 'Tối đa 5 bình' : h.gold < it.p ? 'Thiếu tiền' : '';
+  const pl = buyPlan(h, id);
+  if (pl.slots > 6) return 'Hết ô đồ';
+  if (isBoot(id) && h.items.some((x, j) => isBoot(x) && !pl.used.includes(j))) return 'Chỉ mang 1 đôi giày';
+  if (h.gold < pl.cost) return 'Thiếu tiền';
+  return '';
+}
+function shopSnap(h) { if (h !== player) return; (h.undo = h.undo || []).push({ items: h.items.slice(), gold: h.gold, goldTotal: h.goldTotal, pots: h.pots || 0 }); if (h.undo.length > 20) h.undo.shift(); }
 function buy(h, id) {
-  const it = ITEMS[id];
-  if (!it || h.gold < it.p || h.items.length >= 6 || !(atBase(h) || h.dead)) return false;
-  h.gold -= it.p; h.items.push(id); recalc(h);
+  const it = ITEMS[id]; if (!it || shopBlock(h, id)) return false;
+  shopSnap(h);
+  if (it.pot) { h.gold -= it.p; h.pots = (h.pots || 0) + 1; if (h === player) sfx('buy'); return true; }
+  const pl = buyPlan(h, id);
+  h.gold -= pl.cost; h.items = h.items.filter((x, j) => !pl.used.includes(j)); h.items.push(id); recalc(h);
   if (h === player) sfx('buy');
   return true;
+}
+// mua dần: đủ tiền thì mua cả món, không thì mua món con rẻ nhất còn thiếu
+function buyStep(h, id) {
+  if (!shopBlock(h, id)) return buy(h, id);
+  const it = ITEMS[id]; if (!it.from || !(atBase(h) || h.dead)) return false;
+  const have = h.items.slice();
+  const missing = it.from.filter(c => { const k = have.indexOf(c); if (k >= 0) { have.splice(k, 1); return false; } return true; });
+  for (const c of missing.sort((a, b) => buyPlan(h, a).cost - buyPlan(h, b).cost)) if (buyStep(h, c)) return true;
+  return false;
 }
 function sell(h, idx) {
   if (!(atBase(h) || h.dead)) return;
   const id = h.items[idx]; if (!id) return;
+  shopSnap(h);
   h.items.splice(idx, 1); h.gold += Math.round(ITEMS[id].p * .7); recalc(h);
   h.hp = Math.min(h.hp, h.maxHp); h.mp = Math.min(h.mp, h.maxMp);
+}
+function shopUndo(h) {
+  const u = (h.undo || []).pop(); if (!u || !(atBase(h) || h.dead)) return false;
+  h.items = u.items; h.gold = u.gold; h.goldTotal = u.goldTotal; h.pots = u.pots; recalc(h); h.hp = Math.min(h.hp, h.maxHp); h.mp = Math.min(h.mp, h.maxMp); return true;
+}
+function drinkPot(h) {
+  if (h.dead || !(h.pots > 0)) return false;
+  if (h.potT > T) { if (h === player) floatTxt(h.x, h.y - 50, 'Đang uống bình máu', '#ced4da'); return false; }
+  h.pots--; h.potT = T + 10; const tick = () => { if (h.dead || !(h.potT > T)) return; healU(h, 15); later(1, tick); }; later(1, tick);
+  floatTxt(h.x, h.y - 50, '🧃 +150 máu trong 10 giây', '#8ce99a'); if (h === player) sfx('buy'); return true;
 }
 
 /* =====================================================
@@ -2811,10 +2872,13 @@ function jungleThink(h) {
   const p = frontPoint(h, ['top', 'mid', 'bot'][Math.floor(T / 40) % 3]);
   h.order = { type: 'move', x: p.x, y: p.y };
 }
-function shopAI(h) {
+function shopAI(h) {   // máy mua theo lối lên đồ, ghép dần từng món con
+  if (!(atBase(h) || h.dead)) return;
+  if ((h.pots || 0) < 1 && T < 600 && h.gold >= 50 && h.gold < 400) buy(h, 'binh');
   for (const id of h.def.build) {
     if (h.items.includes(id)) continue;
-    if (!buy(h, id)) return;
+    let guard = 8; while (guard-- && !h.items.includes(id) && buyStep(h, id)) {}
+    return;
   }
 }
 function execOrder(h, dt) {
@@ -3068,6 +3132,7 @@ addEventListener('keydown', e => {
   if (code === 'KeyG') { const mp = inMinimap(mouse.x, mouse.y), p = mp || w; doPing(e.ctrlKey ? 'danger' : 'go', p.x, p.y); }   // phím ping (mặc định G): ping tại chỗ con trỏ (cả trên bản đồ nhỏ)
   if (code === 'KeyS') { player.order = { type: 'idle' }; player.recall = null; player.holdT = T + .4; }
   if (code === 'KeyP') toggleShop();
+  if (e.code === 'Digit1' && !chatOpen) drinkPot(player);
   if (code === 'KeyY') cam.lock = !cam.lock;
   if (code === 'KeyM') muted = !muted;
   if (code === 'Space') { cam.x = player.x; cam.y = player.y; e.preventDefault(); }
@@ -3940,6 +4005,9 @@ function drawHUD() {
   rr(x0 + 40, y0 + 90, 32, 18, 6, '#000', '#ffd43b'); ctx.fillStyle = '#ffd43b'; ctx.font = 'bold 12px sans-serif'; ctx.fillText(h.lvl, x0 + 56, y0 + 100);
   if (h.def.pas) { const P = h.def.pas; ctx.fillStyle = '#000c'; ctx.beginPath(); ctx.arc(x0 + 16, y0 + 18, 15, 0, 7); ctx.fill(); ctx.strokeStyle = '#ffd43b'; ctx.lineWidth = 2; ctx.stroke(); drawEmo(P.ic, x0 + 16, y0 + 18, 18);
     hudRects.push({ x: x0 + 1, y: y0 + 3, w: 30, h: 30, tip: () => `Nội tại: ${P.n}\n${P.d(h)}` }); }
+  if (h.pots > 0 || h.potT > T) { const px = x0 + 82, py = y0 + 4; rr(px, py, 28, 28, 6, '#0a1428', h.potT > T ? '#8ce99a' : '#785a28'); drawEmo('🧃', px + 14, py + 14, 16);
+    ctx.font = 'bold 10px sans-serif'; ctx.fillStyle = '#fff'; ctx.textAlign = 'right'; ctx.fillText(h.pots || 0, px + 26, py + 24); ctx.textAlign = 'left'; ctx.fillStyle = '#ced4da'; ctx.fillText('1', px + 2, py + 8);
+    hudRects.push({ x: px, y: py, w: 28, h: 28, click: () => drinkPot(h), tip: () => `🧃 Bình Máu × ${h.pots || 0} (phím 1)\nHồi 150 máu trong 10 giây.` }); }
   // chiêu
   const keys = ['q', 'w', 'e', 'r'].map(kbKey);
   h.def.skills.forEach((s, i) => {
@@ -3972,8 +4040,8 @@ function drawHUD() {
     if (id) { drawEmo(ITEMS[id].i, x + 19, y + 20, 22); hudRects.push({ x, y, w: 38, h: 38, tip: () => `${ITEMS[id].n}\n${itemDesc(ITEMS[id])}` }); }
     else { const qi = i - h.items.length, qid = (h.preq || [])[qi];
       if (qid) { ctx.globalAlpha = .4; drawEmo(ITEMS[qid].i, x + 19, y + 20, 20); ctx.globalAlpha = 1; drawEmo('🕒', x + 31, y + 8, 10);
-        if (qi === 0) { const miss = Math.max(0, ITEMS[qid].p - Math.floor(h.gold)); ctx.font = 'bold 9px sans-serif'; ctx.fillStyle = miss ? '#ffa8a8' : '#8ce99a'; ctx.textAlign = 'center'; ctx.fillText(miss ? '-' + miss : '✓', x + 19, y + 33); }
-        hudRects.push({ x, y, w: 38, h: 38, click: () => { (h.preq || []).splice(qi, 1); }, tip: () => `🕒 Đặt trước: ${ITEMS[qid].n} (${ITEMS[qid].p}💰)\nVề nhà hoặc khi chờ hồi sinh sẽ tự mua nếu đủ tiền. Bấm để bỏ.` }); } }
+        if (qi === 0) { const miss = Math.max(0, buyPlan(h, qid).cost - Math.floor(h.gold)); ctx.font = 'bold 9px sans-serif'; ctx.fillStyle = miss ? '#ffa8a8' : '#8ce99a'; ctx.textAlign = 'center'; ctx.fillText(miss ? '-' + miss : '✓', x + 19, y + 33); }
+        hudRects.push({ x, y, w: 38, h: 38, click: () => { (h.preq || []).splice(qi, 1); }, tip: () => `🕒 Đặt trước: ${ITEMS[qid].n} (còn thiếu ${buyPlan(h, qid).cost}💰 sau khi tính đồ đang có)\nVề nhà hoặc khi chờ hồi sinh sẽ tự mua nếu đủ tiền. Bấm để bỏ.` }); } }
   }
   const gx = x0 + 462, gy = y0 + 94;
   rr(gx, gy, 122, 18, 6, '#2b2a12', '#ffd43b'); ctx.fillStyle = '#ffd43b'; ctx.font = 'bold 12px sans-serif'; ctx.fillText(`💰 ${Math.floor(h.gold)}  🛒 P`, gx + 61, gy + 10);
@@ -3987,7 +4055,7 @@ function drawHUD() {
     st.forEach(([ic, v], i) => { const x = sxp + 10 + (i % 2) * 56, y = y0 - 2 + Math.floor(i / 2) * 29; ctx.fillStyle = '#fff'; drawEmo(ic, x + 7, y, 12); ctx.font = 'bold 12px sans-serif'; ctx.fillText(v, x + 20, y); });
   }
   // về nhà
-  { const nx = nextRec(h); if (nx && (atBase(h) || h.dead) && h.gold >= ITEMS[nx].p && h.items.length < 6 && !$('#shop').classList.contains('on')) {
+  { const nx = nextRec(h); if (nx && (atBase(h) || h.dead) && !shopBlock(h, nx) && !$('#shop').classList.contains('on')) {
     const txt = `💡 Đủ tiền mua ${ITEMS[nx].i} ${ITEMS[nx].n} — bấm P`; ctx.font = `bold 13px ${EMO}`; const w = ctx.measureText(txt).width + 24;
     rr(CW / 2 - w / 2, y0 - 70, w, 24, 8, '#000c', '#ffd43b'); ctx.fillStyle = '#ffd43b'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, CW / 2, y0 - 58); } }
   if (h.recall) { const k = (T - h.recall.start) / (h.recall.end - h.recall.start); rr(CW / 2 - 110, y0 - 40, 220, 22, 8, '#000b', '#74c0fc'); ctx.fillStyle = '#74c0fc'; ctx.fillRect(CW / 2 - 106, y0 - 36, 212 * k, 14); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = 'bold 11px sans-serif'; ctx.fillText(h.recall.tp ? 'Đang truyền tống...' : 'Đang về nhà...', CW / 2, y0 - 29); }
@@ -5119,36 +5187,66 @@ function preqToggle(id) {
   renderShop();
 }
 function preqTick() {
-  const h = player; if (!h || !h.preq || !h.preq.length || !(atBase(h) || h.dead)) return;
+  const h = player; if (h && !(atBase(h) || h.dead) && h.undo && h.undo.length) h.undo = [];
+  if (!h || !h.preq || !h.preq.length || !(atBase(h) || h.dead)) return;
   let got = 0;
-  while (h.preq.length && h.items.length < 6 && h.gold >= ITEMS[h.preq[0]].p) { const id = h.preq.shift(); if (buy(h, id)) { got++; floatTxt(h.x, h.y - h.r - 50 - got * 16, `🕒 Đã mua ${ITEMS[id].i} ${ITEMS[id].n}`, '#ffd43b'); } else break; }
-  if (h.items.length >= 6) h.preq.length = 0;
+  let guard = 12;
+  while (h.preq.length && guard--) { const id = h.preq[0];
+    if (!shopBlock(h, id)) { buy(h, id); h.preq.shift(); got++; floatTxt(h.x, h.y - h.r - 50 - got * 16, `🕒 Đã mua ${ITEMS[id].i} ${ITEMS[id].n}`, '#ffd43b'); continue; }
+    const before = h.items.join(); if (buyStep(h, id)) { got++; const nw = h.items[h.items.length - 1]; floatTxt(h.x, h.y - h.r - 50 - got * 16, `🕒 Mua dần ${ITEMS[nw].i} ${ITEMS[nw].n}`, '#ffe8a3'); if (h.items.join() !== before) continue; }
+    if (shopBlock(h, id) === 'Hết ô đồ' || shopBlock(h, id) === 'Chỉ mang 1 đôi giày') h.preq.shift(); else break; }
   if (got && $('#shop').classList.contains('on')) renderShop();
 }
 let shopTab = 'rec';
+const TIER_N = ['Tiêu hao', 'Cơ bản', 'Hiếm', 'Huyền thoại'], TIER_C = ['#8ce99a', '#adb5bd', '#4dabf7', '#ffa94d'];
+let shopSel = null;
+function treeHtml(h, id, have, depth = 0) {   // cây ghép: ✓ đã có món con
+  const it = ITEMS[id]; let own = false; const k = have.indexOf(id); if (depth && k >= 0) { have.splice(k, 1); own = true; }
+  const kids = own ? [] : (it.from || []);
+  return `<div class="tNode${own ? ' own' : ''}"><span class="tIt" data-id="${id}" style="--tc:${TIER_C[it.t || 0]}">${it.i}<b>${it.n}</b><small>${own ? '✓ đã có' : it.p + '💰'}</small></span>${kids.length ? `<div class="tKids">${kids.map(c => treeHtml(h, c, have, depth + 1)).join('')}</div>` : ''}</div>`;
+}
 function renderShop() {
   const h = player, can = atBase(h) || h.dead, rec = h.def.build, nx = nextRec(h);
   $('#shopRec').innerHTML = `<div class="recHd">⭐ Gợi ý cho ${h.icon} ${h.def.name} <small>(${h.def.role})</small></div><div class="recRow">` +
     rec.map((id, i) => { const it = ITEMS[id], own = h.items.includes(id);
-      return `<div class="recIt${own ? ' own' : ''}${id === nx ? ' next' : ''}" title="${it.n}: ${itemDesc(it)}"><span class="n">${i + 1}</span><span class="i">${it.i}</span><b>${it.n}</b><small>${own ? '✓ đã có' : it.p + '💰'}</small></div>`; }).join('<span class="arr">›</span>') +
-    `</div>` + (nx ? `<button class="btn" id="btnBuyRec" ${(can ? h.gold < ITEMS[nx].p : preqHas(nx)) || h.items.length >= 6 ? 'disabled' : ''}>Mua món tiếp theo: ${ITEMS[nx].i} ${ITEMS[nx].n} (${ITEMS[nx].p}💰)</button>` : '<div style="opacity:.7;margin-top:6px">✓ Đã đủ bộ trang bị gợi ý</div>');
-  if ($('#btnBuyRec')) { if (!can) $('#btnBuyRec').textContent = `🕒 Đặt trước món tiếp theo: ${ITEMS[nx].i} ${ITEMS[nx].n} (${ITEMS[nx].p}💰)`;
-    $('#btnBuyRec').onclick = () => { if (can) { if (buy(player, nx)) renderShop(); } else if (!preqHas(nx)) preqToggle(nx); }; }
-  const TABS = { rec: '⭐ Gợi ý', all: 'Tất cả', atk: '⚔️ Tấn công', ap: '🔮 Phép', def: '🛡️ Phòng thủ', boot: '👟 Giày' };
+      return `<div class="recIt${own ? ' own' : ''}${id === nx ? ' next' : ''}" data-id="${id}" title="${it.n}: ${itemDesc(it)}"><span class="n">${i + 1}</span><span class="i">${it.i}</span><b>${it.n}</b><small>${own ? '✓ đã có' : buyPlan(h, id).cost + '💰'}</small></div>`; }).join('<span class="arr">›</span>') +
+    `</div>` + (nx ? `<button class="btn" id="btnBuyRec"></button>` : '<div style="opacity:.7;margin-top:6px">✓ Đã đủ bộ trang bị gợi ý</div>');
+  if ($('#btnBuyRec')) {
+    const pl = buyPlan(h, nx);
+    $('#btnBuyRec').textContent = can ? (h.gold >= pl.cost ? `Mua món tiếp theo: ${ITEMS[nx].i} ${ITEMS[nx].n} (${pl.cost}💰)` : `Mua dần món tiếp theo: ${ITEMS[nx].i} ${ITEMS[nx].n} (còn thiếu ${pl.cost}💰)`) : `🕒 Đặt trước món tiếp theo: ${ITEMS[nx].i} ${ITEMS[nx].n} (${pl.cost}💰)`;
+    $('#btnBuyRec').onclick = () => { if (can) { if (buyStep(player, nx)) renderShop(); } else if (!preqHas(nx)) preqToggle(nx); }; }
+  const TABS = { rec: '⭐ Gợi ý', all: 'Tất cả', basic: '🔹 Cơ bản', atk: '⚔️ Tấn công', ap: '🔮 Phép', def: '🛡️ Phòng thủ', boot: '👟 Giày' };
   $('#shopTabs').innerHTML = Object.entries(TABS).map(([k, v]) => `<button class="${k === shopTab ? 'on' : ''}" data-k="${k}">${v}</button>`).join('');
   document.querySelectorAll('#shopTabs button').forEach(b => b.onclick = () => { shopTab = b.dataset.k; renderShop(); });
   const q = h.preq || [];
-  $('#shopNote').innerHTML = (can ? 'Bạn đang ở nhà — có thể mua và bán.' : '🕒 Đang ở ngoài: bấm món đồ để <b>đặt trước</b>, về nhà (B) hoặc khi chờ hồi sinh sẽ tự mua theo thứ tự nếu đủ tiền. Bấm lại để bỏ.')
-    + (q.length ? `<div class="preqRow">Hàng chờ: ${q.map((id, i) => `<button class="preqIt" data-id="${id}" title="Bấm để bỏ">${i + 1}. ${ITEMS[id].i} ${ITEMS[id].n} <small>${ITEMS[id].p}💰</small> ✕</button>`).join('')}</div>` : '');
+  $('#shopNote').innerHTML = (can ? 'Bạn đang ở nhà — có thể mua và bán. Món ghép dùng luôn món con đang có, chỉ trả phần thiếu.' : '🕒 Đang ở ngoài: bấm món đồ để <b>đặt trước</b>, về nhà (B) hoặc khi chờ hồi sinh sẽ tự mua (mua dần món con nếu chưa đủ tiền). Bấm lại để bỏ.')
+    + (q.length ? `<div class="preqRow">Hàng chờ: ${q.map((id, i) => `<button class="preqIt" data-id="${id}" title="Bấm để bỏ">${i + 1}. ${ITEMS[id].i} ${ITEMS[id].n} <small>${buyPlan(h, id).cost}💰</small> ✕</button>`).join('')}</div>` : '');
   document.querySelectorAll('.preqIt').forEach(b => b.onclick = () => preqToggle(b.dataset.id));
-  const list = Object.entries(ITEMS).filter(([id, it]) => shopTab === 'all' || (shopTab === 'rec' ? rec.includes(id) : itemCat(it) === shopTab));
-  if (shopTab === 'rec') list.sort((a, b) => rec.indexOf(a[0]) - rec.indexOf(b[0])); else list.sort((a, b) => a[1].p - b[1].p);
-  $('#shopGrid').innerHTML = list.map(([id, it]) => `<button class="item${rec.includes(id) ? ' recd' : ''}${q.includes(id) ? ' queued' : ''}" data-id="${id}">
-    ${rec.includes(id) ? '<span class="star">⭐</span>' : ''}${q.includes(id) ? `<span class="qn">🕒${q.indexOf(id) + 1}</span>` : ''}<span class="i">${it.i}</span><span><b>${it.n}</b> <span class="p">${it.p}💰</span><small>${itemDesc(it)}</small></span></button>`).join('');
-  document.querySelectorAll('#shopGrid .item').forEach(b => b.onclick = () => { if (atBase(player) || player.dead) { if (buy(player, b.dataset.id)) renderShop(); } else preqToggle(b.dataset.id); });
-  $('#shopOwned').innerHTML = h.items.length ? h.items.map((id, i) => `<button class="btn ghost" data-i="${i}" ${can ? '' : 'disabled'}>${ITEMS[id].i} ${ITEMS[id].n} (+${Math.round(ITEMS[id].p * .7)})</button>`).join('') : '<span style="opacity:.6">Chưa có trang bị</span>';
-  document.querySelectorAll('#shopOwned button').forEach(b => b.onclick = () => { sell(player, +b.dataset.i); renderShop(); });
+  const recAll = new Set(); const addR = id => { recAll.add(id); (ITEMS[id].from || []).forEach(addR); }; rec.forEach(addR);
+  const list = Object.entries(ITEMS).filter(([id, it]) => shopTab === 'all' || (shopTab === 'rec' ? recAll.has(id) || it.pot : shopTab === 'basic' ? it.t <= 1 : !it.pot && it.t >= 1 && itemCat(it) === shopTab));
+  list.sort((a, b) => shopTab === 'rec' ? (rec.includes(a[0]) ? 0 : 1) - (rec.includes(b[0]) ? 0 : 1) || rec.indexOf(a[0]) - rec.indexOf(b[0]) || a[1].t - b[1].t || a[1].p - b[1].p : a[1].t - b[1].t || a[1].p - b[1].p);
+  $('#shopGrid').innerHTML = list.map(([id, it]) => { const pl = buyPlan(h, id), disc = !it.pot && pl.cost < it.p;
+    return `<button class="item t${it.t}${rec.includes(id) ? ' recd' : ''}${q.includes(id) ? ' queued' : ''}${id === shopSel ? ' sel' : ''}" data-id="${id}" style="--tc:${TIER_C[it.t]}">
+    ${rec.includes(id) ? '<span class="star">⭐</span>' : ''}${q.includes(id) ? `<span class="qn">🕒${q.indexOf(id) + 1}</span>` : ''}<span class="i">${it.i}</span><span><b>${it.n}</b> <span class="p">${disc ? `<s>${it.p}</s> ` : ''}${pl.cost}💰</span><small class="tier">${TIER_N[it.t]}${it.from ? ' · ghép: ' + it.from.map(c => ITEMS[c].i).join('+') : ''}</small><small>${it.pot ? 'Hồi 150 máu trong 10 giây (phím 1). Mang tối đa 5, không chiếm ô đồ.' : itemDesc(it)}</small></span></button>`; }).join('');
+  document.querySelectorAll('#shopGrid .item').forEach(b => {
+    b.onmouseenter = () => showTree(b.dataset.id);
+    b.onclick = () => { shopSel = b.dataset.id; if (atBase(player) || player.dead) { if (buy(player, b.dataset.id)) renderShop(); else { const why = shopBlock(player, b.dataset.id); if (why) floatTxt(player.x, player.y - 50, why, '#ced4da'); showTree(b.dataset.id); } } else preqToggle(b.dataset.id); };
+    b.oncontextmenu = e => { e.preventDefault(); shopSel = b.dataset.id; showTree(b.dataset.id); }; });
+  document.querySelectorAll('#shopRec .recIt').forEach(b => b.onmouseenter = () => showTree(b.dataset.id));
+  showTree(shopSel || nx || (list[0] && list[0][0]));
+  $('#shopOwned').innerHTML = (h.items.length ? h.items.map((id, i) => `<button class="btn ghost" data-i="${i}" ${can ? '' : 'disabled'}>${ITEMS[id].i} ${ITEMS[id].n} (+${Math.round(ITEMS[id].p * .7)})</button>`).join('') : '<span style="opacity:.6">Chưa có trang bị</span>')
+    + `<span class="potHave">🧃 × ${h.pots || 0}</span><button class="btn ghost" id="btnUndo" ${can && (h.undo || []).length ? '' : 'disabled'}>↶ Hoàn tác</button>`;
+  document.querySelectorAll('#shopOwned button[data-i]').forEach(b => b.onclick = () => { sell(player, +b.dataset.i); renderShop(); });
+  $('#btnUndo').onclick = () => { if (shopUndo(player)) renderShop(); };
   refreshShopGold();
+}
+function showTree(id) {
+  const box = $('#shopTree'); if (!box || !id || !ITEMS[id]) return; const h = player, it = ITEMS[id];
+  const parents = Object.entries(ITEMS).filter(([, x]) => (x.from || []).includes(id));
+  box.innerHTML = `<div class="tHd">🌳 Cây ghép: ${it.i} <b>${it.n}</b> <small style="color:${TIER_C[it.t]}">${TIER_N[it.t]}</small></div>${treeHtml(h, id, h.items.slice())}
+    <div class="tInfo">${it.pot ? 'Hồi 150 máu trong 10 giây.' : itemDesc(it)}<br>Tổng giá ${it.p}💰 · bạn cần trả <b>${buyPlan(h, id).cost}💰</b>${shopBlock(h, id) && shopBlock(h, id) !== 'Thiếu tiền' ? ` · <span style="color:#ffa8a8">${shopBlock(h, id)}</span>` : ''}</div>
+    ${parents.length ? `<div class="tUp">Dùng để ghép: ${parents.map(([pid, p]) => `<span class="tIt sm" data-id="${pid}" style="--tc:${TIER_C[p.t]}">${p.i} ${p.n}</span>`).join(' ')}</div>` : ''}`;
+  box.querySelectorAll('.tIt[data-id]').forEach(e => e.onclick = () => { shopSel = e.dataset.id; showTree(e.dataset.id); });
 }
 let shopGoldShown = -1, shopCanShown = null;
 function refreshShopGold() {
@@ -5158,8 +5256,9 @@ function refreshShopGold() {
   if (g !== shopGoldShown) { shopGoldShown = g; renderShopButtons(); }
 }
 function renderShopButtons() { const h = player, can = atBase(h) || h.dead, full = h.items.length >= 6;
-  document.querySelectorAll('#shopGrid .item').forEach(b => { const it = ITEMS[b.dataset.id]; b.disabled = can ? (h.gold < it.p || full) : (full && !preqHas(b.dataset.id)); });
-  const br = $('#btnBuyRec'), nx = nextRec(h); if (br && nx) br.disabled = can ? (h.gold < ITEMS[nx].p || full) : (full || preqHas(nx)); }
+  document.querySelectorAll('#shopGrid .item').forEach(b => { const id = b.dataset.id, why = shopBlock(h, id); b.classList.toggle('dim', can ? !!why : (full && !preqHas(id))); const pe = b.querySelector('.p'); if (pe && can) { const c = buyPlan(h, id).cost; pe.innerHTML = (!ITEMS[id].pot && c < ITEMS[id].p ? `<s>${ITEMS[id].p}</s> ` : '') + c + '💰'; } });
+  const br = $('#btnBuyRec'), nx = nextRec(h); if (br && nx) br.disabled = can ? (h.items.length >= 6 && !buyPlan(h, nx).used.length) : (full || preqHas(nx));
+  if ($('#btnUndo')) $('#btnUndo').disabled = !(can && (h.undo || []).length); }
 $('#btnShopClose').onclick = () => toggleShop(false);
 
 function togglePause() { if (over) return; paused = !paused; $('#pause').classList.toggle('on', paused); }
