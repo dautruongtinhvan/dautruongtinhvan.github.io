@@ -230,6 +230,133 @@
   .vicHd { margin-top: 14px !important; padding-top: 10px; border-top: 1px solid #c8aa6e44; }
   .musChk { display: flex; gap: 6px; align-items: center; font-size: 12px; margin-top: 4px; cursor: pointer; }
   #vicCtl.off { display: none; }
+
+  /* ================= GIAO DIỆN CLIENT (tông xanh đêm – vàng đồng) ================= */
+  :root { --gold: #c8aa6e; --gold-l: #f0e6d2; --gold-d: #785a28; --gold-dd: #463714; --teal: #0ac8b9; --teal-l: #cdfafa; --night: #010a13; --navy: #091428; --grey: #a09b8c; }
+  html, body { background: var(--night); }
+  #menu.screen { padding: 0; background:
+      radial-gradient(1100px 620px at 78% 18%, #0b3646aa 0%, transparent 62%),
+      radial-gradient(900px 560px at 8% 100%, #241544aa 0%, transparent 60%),
+      linear-gradient(#010a13, #050f1c 60%, #010a13); }
+  #menu.screen > .client { margin: 0; width: 100%; min-height: 100%; }
+  .client { display: flex; flex-direction: column; color: var(--gold-l); }
+  .client::before { content: ''; position: fixed; inset: 0; pointer-events: none; opacity: .05;
+    background-image: linear-gradient(30deg, var(--gold) 1px, transparent 1px), linear-gradient(150deg, var(--gold) 1px, transparent 1px);
+    background-size: 46px 80px; }
+  /* thanh trên */
+  .cTop { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 22px; padding: 10px 190px 10px 18px; min-height: 76px; flex-wrap: wrap;
+    background: linear-gradient(#010a13f5, #010a13e0); border-bottom: 1px solid var(--gold-d); box-shadow: 0 1px 0 #000, 0 8px 30px #0009; }
+  .cTop::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity: .7; }
+  .cPlay { position: relative; min-width: 168px; height: 52px; padding: 0 30px 0 26px; cursor: pointer; font: 800 20px 'Segoe UI', sans-serif; letter-spacing: 3px; color: var(--teal-l);
+    border: 2px solid var(--gold); border-radius: 4px 26px 26px 4px; background: linear-gradient(135deg, #0a323c, #091428 55%, #0a323c); overflow: hidden;
+    box-shadow: inset 0 0 18px #0ac8b955, 0 0 0 3px #010a13, 0 0 0 4px var(--gold-d); text-shadow: 0 0 12px #0ac8b9; }
+  .cPlay small { display: block; font-size: 10px; letter-spacing: 2px; font-weight: 600; color: var(--gold); text-shadow: none; margin-top: -2px; }
+  .cPlay::before { content: ''; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; background: linear-gradient(100deg, transparent, #cdfafa44, transparent); animation: cShine 3.2s ease-in-out infinite; }
+  .cPlay:hover { box-shadow: inset 0 0 30px #0ac8b9aa, 0 0 0 3px #010a13, 0 0 0 4px var(--gold), 0 0 24px #0ac8b966; color: #fff; }
+  .cPlay:active { transform: translateY(1px); }
+  @keyframes cShine { 0%, 55% { left: -60%; } 100% { left: 130%; } }
+  .cLogo { display: flex; flex-direction: column; line-height: 1; letter-spacing: 3px; }
+  .cLogo span { font-size: 11px; color: var(--gold); font-weight: 700; } .cLogo b { font-size: 22px; font-weight: 900; color: var(--gold-l); text-shadow: 0 0 14px #c8aa6e66; }
+  .cNav { display: flex; gap: 4px; margin-left: 10px; }
+  .cNav button { position: relative; background: none; border: 0; color: var(--grey); font: 700 13.5px 'Segoe UI', sans-serif; letter-spacing: 1.5px; text-transform: uppercase; padding: 14px 14px; cursor: pointer; }
+  .cNav button:hover { color: var(--gold-l); }
+  .cNav button.on { color: var(--gold-l); }
+  .cNav button.on::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 4px; height: 2px; background: var(--gold); box-shadow: 0 0 10px var(--gold); }
+  .cProf { margin-left: auto; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+  .cAva { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; background: radial-gradient(#1e2d3d, #091428);
+    border: 2px solid var(--gold); box-shadow: 0 0 0 2px #010a13, 0 0 0 3px var(--gold-d), 0 0 14px #c8aa6e55; }
+  .cWho b { display: block; font-size: 14px; color: var(--gold-l); } .cWho small { font-size: 12px; font-weight: 700; }
+  .musicBtn { top: 22px !important; right: 18px !important; border-radius: 2px !important; border-color: var(--gold-d) !important; background: #010a13 !important; }
+  /* thân */
+  .cBody { flex: 1; padding: 18px 22px 40px; width: 100%; max-width: 1320px; margin: 0 auto; }
+  .cTab { display: none; animation: cFade .25s ease-out; } .cTab.on { display: block; }
+  @keyframes cFade { from { opacity: 0; transform: translateY(6px); } }
+  .cHome { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 18px; align-items: start; }
+  @media (max-width: 900px) { .cHome { grid-template-columns: 1fr; } .cTop { padding-right: 18px; padding-top: 52px; } }
+  .cMain, .cSide { display: flex; flex-direction: column; gap: 14px; }
+  .cGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; align-items: start; }
+  .cCard { position: relative; background: linear-gradient(#0a1428e8, #010a13e8); border: 1px solid var(--gold-dd); padding: 14px 16px; box-shadow: inset 0 0 0 1px #00000080, 0 6px 24px #0007; }
+  .cCard::before { content: ''; position: absolute; left: -1px; right: -1px; top: -1px; height: 2px; background: linear-gradient(90deg, var(--gold-d), var(--gold), var(--gold-d)); }
+  .cCardHd { font-size: 12px; font-weight: 800; letter-spacing: 2.5px; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+  .cCardHd::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--gold-dd), transparent); }
+  .cHint { font-size: 13px; color: var(--grey); margin: 4px 0 10px; line-height: 1.5; }
+  .cBtn { background: linear-gradient(#1e2328, #0a0e13); border: 1px solid var(--gold); color: var(--gold-l); font: 700 13px 'Segoe UI', sans-serif; letter-spacing: 1px; padding: 9px 18px; cursor: pointer; text-transform: uppercase; }
+  .cBtn:hover { background: linear-gradient(#2b3138, #11161c); box-shadow: 0 0 14px #c8aa6e66; color: #fff; }
+  /* banner chế độ */
+  .cBanner { position: relative; overflow: hidden; display: flex; align-items: center; min-height: 150px; padding: 20px 26px; border: 1px solid var(--gold-d);
+    background: linear-gradient(100deg, #010a13 0%, #010a13cc 45%, transparent 100%), radial-gradient(circle at 80% 50%, #0c4a5a, #0a1428 70%); box-shadow: 0 10px 30px #0008; }
+  .cBanner.rank { background: linear-gradient(100deg, #010a13 0%, #010a13cc 45%, transparent 100%), radial-gradient(circle at 80% 50%, #5a4310, #1a1206 70%); }
+  .cBanner.aram { background: linear-gradient(100deg, #010a13 0%, #010a13cc 45%, transparent 100%), radial-gradient(circle at 80% 50%, #2c5b86, #0a1428 70%); }
+  .cBnTxt { position: relative; z-index: 1; max-width: 62%; }
+  .cBnTxt small { color: var(--gold); letter-spacing: 3px; font-size: 11px; font-weight: 800; }
+  .cBnTxt h2 { margin: 4px 0 6px; font-size: 32px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold-l); text-shadow: 0 2px 0 #000, 0 0 20px #c8aa6e55; }
+  .cBnTxt p { margin: 0; color: #c9c2b2; font-size: 13.5px; line-height: 1.5; }
+  .cBnArt { position: absolute; right: 28px; top: 50%; transform: translateY(-50%); font-size: 120px; filter: drop-shadow(0 0 30px #0ac8b966); animation: cFloat 5s ease-in-out infinite; }
+  @keyframes cFloat { 50% { transform: translateY(calc(-50% - 8px)); } }
+  /* thẻ tướng bên phải */
+  .cChamp { position: relative; overflow: hidden; border: 1px solid var(--gold-d); background: radial-gradient(circle at 50% 30%, var(--rc, #0c4a5a) 0%, #0a1428 55%, #010a13 100%); padding: 16px; min-height: 300px; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; box-shadow: 0 10px 30px #0008; }
+  .cChamp::after { content: ''; position: absolute; inset: 6px; border: 1px solid #c8aa6e33; pointer-events: none; }
+  .cSplash { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); font-size: 150px; filter: drop-shadow(0 10px 30px #000); animation: cFloat2 4s ease-in-out infinite; }
+  @keyframes cFloat2 { 50% { transform: translate(-50%, calc(-50% - 8px)); } }
+  .cChInfo { position: relative; z-index: 1; display: flex; flex-direction: column; text-align: center; background: linear-gradient(transparent, #010a13ee 40%); padding-top: 30px; }
+  .cChInfo small { letter-spacing: 3px; font-size: 10.5px; color: var(--gold); font-weight: 800; }
+  .cChInfo b { font-size: 26px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold-l); }
+  .cChInfo span { font-size: 12.5px; color: var(--grey); }
+  .cChSk { position: relative; z-index: 1; display: flex; justify-content: center; gap: 6px; }
+  .cChSk span { width: 40px; height: 40px; display: grid; place-items: center; font-size: 20px; border: 1px solid var(--gold-d); background: #010a13; position: relative; }
+  .cChSk span i { position: absolute; bottom: -1px; right: 1px; font: 800 9px 'Segoe UI'; font-style: normal; color: var(--gold); }
+  .cChamp .cBtn { position: relative; z-index: 1; }
+  .cStats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; text-align: center; }
+  .cStats div b { display: block; font-size: 20px; color: var(--gold-l); } .cStats div small { font-size: 10.5px; letter-spacing: 1.5px; color: var(--grey); text-transform: uppercase; }
+  .cStats .cRk { grid-column: 1 / -1; font-size: 15px; font-weight: 800; padding-bottom: 8px; border-bottom: 1px solid var(--gold-dd); }
+  /* chỉnh lại các phần cũ trong client */
+  .client h3 { color: var(--gold); font-size: 12px; letter-spacing: 2.5px; margin: 12px 0 8px; }
+  .client .cCard > h3:first-child, .client .nameBox h3, .client .queueBox > h3:first-child { margin-top: 0; }
+  .client .opts { gap: 10px 26px; }
+  .client .nameBox { margin: 0; } .client .nameBox input { width: 100%; background: #010a13; border: 1px solid var(--gold-dd); border-radius: 0; }
+  .client .nameBox input:focus { border-color: var(--gold); box-shadow: 0 0 10px #c8aa6e44; } .client .nameBox span { color: var(--grey); opacity: 1; }
+  #heroToggle { display: none; } #heroHd { pointer-events: none; }
+  #segQueue { gap: 10px; } #segQueue button { flex: 1; padding: 14px 10px; font-size: 15px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+  .client .help { color: #d6cfbf; opacity: 1; font-size: 13.5px; gap: 8px 22px; } .client .help > div { padding: 6px 0; border-bottom: 1px solid #c8aa6e1a; }
+  .cSide .spellBtn { width: 100%; justify-content: center; }
+  .client .queueBox > h3:first-child { display: none; }
+  .client .rkEdit { margin-top: 10px; }
+  #heroList { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+  .htile { border-radius: 0; background: linear-gradient(#0a1428, #010a13); border: 1px solid var(--gold-dd); border-bottom: 3px solid var(--rc); padding: 8px 3px 6px; }
+  .htile:hover { border-color: var(--gold); box-shadow: 0 0 12px #c8aa6e44; } .htile.sel { border-color: var(--gold); background: linear-gradient(#1e3a46, #0a1428); box-shadow: 0 0 0 1px var(--gold), 0 0 16px #c8aa6e66; }
+  .htile .i { font-size: 30px; }
+  #heroInfo { border-radius: 0; background: #010a13aa; border: 1px solid var(--gold-dd); }
+  /* nút, ô chọn, hộp thoại – dùng chung cả game */
+  .seg button, .spellBtn, .togBtn, #compBox .mini, .dfAuto { border-radius: 0 !important; background: linear-gradient(#1e2328, #0a0e13) !important; border: 1px solid var(--gold-dd) !important; color: var(--grey) !important; font-family: 'Segoe UI', sans-serif; }
+  .seg button:hover, .spellBtn:hover, .togBtn:hover, #compBox .mini:hover { border-color: var(--gold) !important; color: var(--gold-l) !important; }
+  .seg button.on { background: linear-gradient(#0a323c, #091428) !important; border-color: var(--gold) !important; color: var(--gold-l) !important; box-shadow: inset 0 0 12px #0ac8b955; font-weight: 700; }
+  .spellBtn { color: var(--gold-l) !important; }
+  .spellBtn .k, .slot .k, .spell .key { background: var(--gold); color: #010a13; border-radius: 0; }
+  #compBox { background: transparent; border: 0; padding: 0; } #compBox select { background: #010a13; border-radius: 0; border-color: var(--gold-dd); } #compBox select.me { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+  .btn { border-radius: 0; background: linear-gradient(#0a323c, #091428); border: 1px solid var(--teal); color: var(--teal-l); text-transform: uppercase; letter-spacing: 1px; font-size: 14px; font-weight: 700; box-shadow: inset 0 0 12px #0ac8b944; }
+  .btn:hover { box-shadow: inset 0 0 20px #0ac8b988, 0 0 14px #0ac8b955; color: #fff; }
+  .btn.ghost { background: linear-gradient(#1e2328, #0a0e13); border: 1px solid var(--gold); color: var(--gold-l); box-shadow: none; }
+  .btn.ghost:hover { box-shadow: 0 0 14px #c8aa6e66; }
+  .btn:disabled { opacity: .45; }
+  .box { border-radius: 0; background: linear-gradient(#0a1428f7, #010a13f7); border: 1px solid var(--gold-d); box-shadow: 0 0 0 1px #000, 0 0 0 4px #010a13, 0 0 0 5px var(--gold-dd), 0 24px 70px #000d; color: var(--gold-l); }
+  .box h2 { color: var(--gold-l); letter-spacing: 2px; text-transform: uppercase; font-size: 22px; padding-bottom: 8px; border-bottom: 1px solid var(--gold-dd); margin-bottom: 10px; }
+  .box h3 { color: var(--gold); }
+  .modal { background: #010a13b8; }
+  .item, .spell, .slot, .dfH, .dfSlot, .dfSl, .dfSp, .recIt, .kbRow, #shopRec, #dfSums, .wsNow { border-radius: 0 !important; }
+  .item, .spell, .dfH { background: linear-gradient(#0a1428, #010a13); border-color: var(--gold-dd); }
+  .item:hover:not(:disabled), .spell:hover, .dfH:hover:not(:disabled) { border-color: var(--gold); background: linear-gradient(#1e2d3d, #0a1428); }
+  .spell.sel, .dfH.sel, .slot.on { border-color: var(--gold); background: linear-gradient(#0a323c, #091428); box-shadow: 0 0 12px #c8aa6e55; }
+  .item .p { color: var(--gold); }
+  kbd { background: #010a13; border-color: var(--gold-d); color: var(--gold-l); border-radius: 2px; }
+  .kbRow button { border-radius: 0; border-color: var(--gold-dd); background: #010a13; color: var(--gold); }
+  table { border: 1px solid var(--gold-dd); } th { color: var(--gold); font-size: 12px; letter-spacing: 1px; text-transform: uppercase; background: #010a13; border-bottom: 1px solid var(--gold-d); }
+  tr.t0 { background: #0ac8b914; } tr.t1 { background: #e8404014; } tr.me { outline: 1px solid var(--gold); }
+  #end.win .box { border-color: var(--gold); }
+  #end.win #endTitle { color: var(--gold-l) !important; text-shadow: 0 0 24px var(--gold), 0 0 60px #c8aa6e88; letter-spacing: 8px; }
+  .dfTimer { color: var(--gold-l); } .dfSlot { background: #010a13aa; border-color: var(--gold-dd); }
+  .dfSlot.act { border-color: var(--gold); box-shadow: 0 0 12px #c8aa6e66; }
+  #chatMenu { border-radius: 0; border: 1px solid var(--gold); background: #010a13f2; } #chatMenu .cmHd { color: var(--gold); } #cmList button { border-radius: 0; }
+  #pause .box .row .btn { min-width: 220px; }
 </style>
 </head>
 <body>
@@ -237,33 +364,97 @@
 
 <!-- ============ MENU ============ -->
 <div class="screen on" id="menu">
-  <div class="panel">
-    <h1>ĐẤU TRƯỜNG TINH VÂN</h1>
-    <div class="sub">Game đấu trường 3 đường: phá trụ, hạ lính, săn quái rừng và phá Pha Lê Chủ của đối phương để chiến thắng.</div>
-    <div class="nameBox"><h3>Tên của bạn</h3><input id="pName" maxlength="16" placeholder="Nhập tên hiển thị trong trận…" autocomplete="off"><span id="pNameHint">Hiện trên đầu tướng, bảng điểm và thông báo hạ gục. Máy sẽ có tên ngẫu nhiên.</span></div>
-    <div class="queueBox"><h3>Loại trận</h3><div class="seg" id="segQueue"><button data-v="normal" class="on">🎮 Đấu thường</button><button data-v="rank">🏆 Xếp hạng (Cấm/Chọn)</button></div><div id="rankBar"></div><button class="spellBtn rkEdit" id="btnRankEdit">🛠️ Chỉnh rank</button>
+<div class="client">
+  <header class="cTop">
+    <button class="cPlay" id="btnGo">CHƠI</button>
+    <div class="cLogo"><span>ĐẤU TRƯỜNG</span><b>TINH VÂN</b></div>
+    <nav class="cNav" id="cNav">
+      <button data-tab="home" class="on">Trang chủ</button>
+      <button data-tab="heroes">Tướng</button>
+      <button data-tab="settings">Thiết lập</button>
+      <button data-tab="help">Hướng dẫn</button>
+    </nav>
+    <div class="cProf" id="cProf" title="Hồ sơ của bạn"><div class="cAva" id="cAva">⚔️</div><div class="cWho"><b id="cName">Người chơi</b><small id="cRank"></small></div></div>
+  </header>
+
+  <main class="cBody">
+    <!-- ===== TRANG CHỦ ===== -->
+    <section class="cTab on" data-tab="home">
+      <div class="cHome">
+        <div class="cMain">
+          <div class="cBanner" id="cBanner">
+            <div class="cBnTxt"><small id="cBnTag">CHẾ ĐỘ ĐANG CHỌN</small><h2 id="cBnTitle">Đấu thường</h2><p id="cBnSub"></p></div>
+            <div class="cBnArt" id="cBnArt">🌲</div>
+          </div>
+          <div class="cCard">
+            <div class="cCardHd">Loại trận</div>
+            <div class="queueBox"><h3>Loại trận</h3><div class="seg" id="segQueue"><button data-v="normal" class="on">🎮 Đấu thường</button><button data-v="rank">🏆 Xếp hạng (Cấm/Chọn)</button></div><div id="rankBar"></div><button class="spellBtn rkEdit" id="btnRankEdit">🛠️ Chỉnh rank</button>
       <div id="rankRoleBox" class="rankOnly" style="display:none"><h3>Vị trí trong trận xếp hạng</h3>
         <div class="seg" id="segRankPick"><button data-v="pick">✋ Chọn vị trí</button><button data-v="random">🎲 Ngẫu nhiên</button></div>
         <div class="seg" id="segRankRole" style="margin-top:6px"></div><div id="rankRoleNote" style="font-size:12px;opacity:.7;margin-top:4px"></div>
         <div style="font-size:12px;opacity:.75;margin-top:6px">⭐ Điểm trận (1–10) tính theo công: KDA, tham gia hạ gục, sát thương, chống chịu, vàng, phá trụ và rồng. Thắng: +14 đến +34 điểm xếp hạng (MVP +3). Thua: −8 đến −24.</div></div></div>
-    <h3 id="heroHd" class="clickHd">Chọn tướng <span style="text-transform:none;letter-spacing:0;opacity:.7;font-weight:400">— <span id="heroCount">22</span> tướng</span> <button id="heroToggle" class="togBtn"></button></h3>
+          </div>
+          <div class="cCard normalOnly">
+            <div class="cCardHd">Tùy chỉnh trận</div>
+            <div class="opts">
+              <div class="normalOnly"><h3>Bản đồ</h3><div class="seg" id="segMap"><button data-v="sr" class="on">🌲 Đấu Trường (3 đường)</button><button data-v="aram">❄️ ARAM — Cầu Băng</button></div></div>
+              <div id="aramOpt" style="display:none"><h3>Tướng ARAM</h3><div class="seg" id="segAramPick"><button data-v="random" class="on">🎲 Ngẫu nhiên</button><button data-v="chosen">✋ Tướng đang chọn</button></div></div>
+              <div class="normalOnly"><h3>Chế độ</h3><div class="seg" id="segMode"><button data-v="3">3 đấu 3</button><button data-v="5" class="on">5 đấu 5</button></div></div>
+              <div class="normalOnly"><h3>Độ khó máy</h3><div class="seg" id="segDiff"><button data-v="easy">Dễ</button><button data-v="normal" class="on">Thường</button><button data-v="hard">Khó</button></div></div>
+            </div>
+          </div>
+          <div class="cCard normalOnly">
+            <h3 class="normalOnly">Đội hình <span style="text-transform:none;letter-spacing:0;opacity:.7;font-weight:400">— chọn tướng cho từng vị trí của cả hai phe; ★ là bạn</span></h3>
+    <div id="compBox" class="normalOnly"></div>
+          </div>
+        </div>
+        <aside class="cSide">
+          <div class="cChamp" id="cChamp">
+            <div class="cSplash" id="cSplash">⚔️</div>
+            <div class="cChInfo"><small>TƯỚNG CỦA BẠN</small><b id="cChName">—</b><span id="cChRole"></span></div>
+            <div class="cChSk" id="cChSk"></div>
+            <button class="cBtn" id="cChChange">🔄 Đổi tướng</button>
+          </div>
+          <div class="cCard">
+            <div class="cCardHd">Phép bổ trợ</div>
+            <button class="spellBtn" id="btnSpells"></button>
+          </div>
+          <div class="cCard">
+            <div class="nameBox"><h3>Tên của bạn</h3><input id="pName" maxlength="16" placeholder="Nhập tên hiển thị trong trận…" autocomplete="off"><span id="pNameHint">Hiện trên đầu tướng, bảng điểm và thông báo hạ gục. Máy sẽ có tên ngẫu nhiên.</span></div>
+          </div>
+          <div class="cCard cStats" id="cStats"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===== TƯỚNG ===== -->
+    <section class="cTab" data-tab="heroes">
+      <div class="cCard">
+        <h3 id="heroHd" class="clickHd">Chọn tướng <span style="text-transform:none;letter-spacing:0;opacity:.7;font-weight:400">— <span id="heroCount">22</span> tướng</span> <button id="heroToggle" class="togBtn"></button></h3>
     <div class="seg roleTabs" id="roleTabs"></div>
     <div id="heroList"></div>
     <div id="heroInfo"></div>
-    <div class="opts">
-      <div class="normalOnly"><h3>Bản đồ</h3><div class="seg" id="segMap"><button data-v="sr" class="on">🌲 Đấu Trường (3 đường)</button><button data-v="aram">❄️ ARAM — Cầu Băng</button></div></div>
-      <div id="aramOpt" style="display:none"><h3>Tướng ARAM</h3><div class="seg" id="segAramPick"><button data-v="random" class="on">🎲 Ngẫu nhiên</button><button data-v="chosen">✋ Tướng đang chọn</button></div></div>
-      <div class="normalOnly"><h3>Chế độ</h3><div class="seg" id="segMode"><button data-v="3">3 đấu 3</button><button data-v="5" class="on">5 đấu 5</button></div></div>
-      <div class="normalOnly"><h3>Độ khó máy</h3><div class="seg" id="segDiff"><button data-v="easy">Dễ</button><button data-v="normal" class="on">Thường</button><button data-v="hard">Khó</button></div></div>
-      <div><h3>Đồ họa</h3><div class="seg" id="segGfx"><button data-v="high">✨ Đẹp</button><button data-v="mid" class="on">⚖️ Cân bằng</button><button data-v="low">⚡ Mượt nhất</button></div></div>
-      <div><h3>Rung màn hình</h3><div class="seg" id="segShake"><button data-v="1">Bật</button><button data-v="0" class="on">Tắt</button></div></div>
-      <div><h3>Tầm nhìn</h3><div class="seg" id="segFog"><button data-v="1" class="on">🌫️ Sương mù</button><button data-v="0">👁️ Thấy cả bản đồ</button></div></div>
-      <div><h3>Phép bổ trợ</h3><button class="spellBtn" id="btnSpells"></button></div>
-    </div>
-    <h3 class="normalOnly">Đội hình <span style="text-transform:none;letter-spacing:0;opacity:.7;font-weight:400">— chọn tướng cho từng vị trí của cả hai phe; ★ là bạn</span></h3>
-    <div id="compBox" class="normalOnly"></div>
-    <button class="go" id="btnGo">⚔️ VÀO TRẬN</button>
-    <h3>Điều khiển <button class="spellBtn kbBtn" id="btnKeys">⌨️ Đổi phím</button></h3>
+      </div>
+    </section>
+
+    <!-- ===== THIẾT LẬP ===== -->
+    <section class="cTab" data-tab="settings">
+      <div class="cGrid">
+        <div class="cCard"><div class="cCardHd">Hình ảnh</div><div class="opts"><div><h3>Đồ họa</h3><div class="seg" id="segGfx"><button data-v="high">✨ Đẹp</button><button data-v="mid" class="on">⚖️ Cân bằng</button><button data-v="low">⚡ Mượt nhất</button></div></div><div><h3>Rung màn hình</h3><div class="seg" id="segShake"><button data-v="1">Bật</button><button data-v="0" class="on">Tắt</button></div></div><div><h3>Tầm nhìn</h3><div class="seg" id="segFog"><button data-v="1" class="on">🌫️ Sương mù</button><button data-v="0">👁️ Thấy cả bản đồ</button></div></div></div></div>
+        <div class="cCard"><div class="cCardHd">Âm thanh</div>
+          <p class="cHint">Nhạc sảnh và nhạc chiến thắng lấy từ link YouTube hoặc file nhạc trên máy.</p>
+          <button class="cBtn" id="cOpenMusic">🎵 Mở cài đặt nhạc</button>
+          <p class="cHint">Phím <kbd data-kb="mute">M</kbd> trong trận để tắt/bật tiếng.</p></div>
+        <div class="cCard"><div class="cCardHd">Phím tắt</div>
+          <p class="cHint">Đổi phím chiêu, phép bổ trợ, ping, cửa hàng… Phím mới được lưu trên máy này.</p>
+          <button class="cBtn" id="cOpenKeys">⌨️ Đổi phím</button></div>
+      </div>
+    </section>
+
+    <!-- ===== HƯỚNG DẪN ===== -->
+    <section class="cTab" data-tab="help">
+      <div class="cCard">
+        <h3>Điều khiển <button class="spellBtn kbBtn" id="btnKeys">⌨️ Đổi phím</button></h3>
     <div class="help">
       <div><kbd>Chuột phải</kbd> di chuyển / tấn công mục tiêu</div>
       <div><kbd data-kb="q">Q</kbd> <kbd data-kb="w">W</kbd> <kbd data-kb="e">E</kbd> <kbd data-kb="r">R</kbd> giữ để ngắm, thả để tung chiêu</div>
@@ -283,7 +474,10 @@
       <div>🌟 Mỗi tướng có một <b>nội tại</b> (ô tròn cạnh chân dung, rê chuột để xem).</div>
       <div>🏆 Xếp hạng: Cấm 3 – Chọn 5 mỗi phe, lên hạng Đồng → Bạc → Vàng → Bạch Kim → Kim Cương → Cao Thủ. Hạng được lưu trên máy.</div>
     </div>
-  </div>
+      </div>
+    </section>
+  </main>
+</div>
 </div>
 
 <!-- ============ CẤM / CHỌN ============ -->
@@ -3293,9 +3487,9 @@ function cdBox(x, y, s, icon, key, cd, maxCd, ok, sub) {
 function drawHUD() {
   hudRects = [];
   const h = player, PW = 600, x0 = Math.max(4, Math.min(Math.round((CW - PW) / 2), MM().x - PW - 16)), y0 = CH - 124;
-  rr(x0, y0, PW, 116, 14, '#0f1324ee', '#3b4a8a');
+  rr(x0, y0, PW, 116, 14, '#010a13ee', '#785a28');
   // chân dung
-  ctx.fillStyle = '#161a2b'; ctx.beginPath(); ctx.arc(x0 + 56, y0 + 56, 40, 0, 7); ctx.fill();
+  ctx.fillStyle = '#091428'; ctx.beginPath(); ctx.arc(x0 + 56, y0 + 56, 40, 0, 7); ctx.fill();
   ctx.strokeStyle = '#343a40'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(x0 + 56, y0 + 56, 44, 0, 7); ctx.stroke();
   ctx.strokeStyle = '#be4bdb'; ctx.beginPath(); ctx.arc(x0 + 56, y0 + 56, 44, -Math.PI / 2, -Math.PI / 2 + (h.lvl >= 15 ? 1 : h.xp / xpNeed(h.lvl)) * 6.28); ctx.stroke();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; drawEmo(h.icon, x0 + 56, y0 + 54, 44);
@@ -3325,7 +3519,7 @@ function drawHUD() {
   // trang bị
   for (let i = 0; i < 6; i++) {
     const x = x0 + 462 + (i % 3) * 42, y = y0 + 10 + Math.floor(i / 3) * 42, id = h.items[i];
-    rr(x, y, 38, 38, 6, '#1b2033', '#343a40');
+    rr(x, y, 38, 38, 6, '#0a1428', '#343a40');
     if (id) { drawEmo(ITEMS[id].i, x + 19, y + 20, 22); hudRects.push({ x, y, w: 38, h: 38, tip: () => `${ITEMS[id].n}\n${itemDesc(ITEMS[id])}` }); }
   }
   const gx = x0 + 462, gy = y0 + 94;
@@ -3334,7 +3528,7 @@ function drawHUD() {
   // chỉ số
   const sxp = x0 - 128;
   if (sxp > 4) {
-    rr(sxp, y0 - 18, 120, 130, 10, '#0f1324dd', '#3b4a8a');
+    rr(sxp, y0 - 18, 120, 130, 10, '#010a13dd', '#785a28');
     const st = [['⚔️', Math.round(atkOf(h))], ['✨', Math.round(apOf(h))], ['🛡️', Math.round(armorOf(h))], ['🔮', Math.round(mrOf(h))], ['⚡', asOf(h).toFixed(2)], ['👟', Math.round(msOf(h) || h.ms)], ['⏱️', Math.round(cdrOf(h) * 100) + '%'], ['💥', Math.round(h.crit * 100) + '%']];
     ctx.textAlign = 'left'; ctx.font = `12px ${EMO}`;
     st.forEach(([ic, v], i) => { const x = sxp + 10 + (i % 2) * 56, y = y0 - 2 + Math.floor(i / 2) * 29; ctx.fillStyle = '#fff'; drawEmo(ic, x + 7, y, 12); ctx.font = 'bold 12px sans-serif'; ctx.fillText(v, x + 20, y); });
@@ -3346,7 +3540,7 @@ function drawHUD() {
   if (h.recall) { const k = (T - h.recall.start) / (h.recall.end - h.recall.start); rr(CW / 2 - 110, y0 - 40, 220, 22, 8, '#000b', '#74c0fc'); ctx.fillStyle = '#74c0fc'; ctx.fillRect(CW / 2 - 106, y0 - 36, 212 * k, 14); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = 'bold 11px sans-serif'; ctx.fillText(h.recall.tp ? 'Đang truyền tống...' : 'Đang về nhà...', CW / 2, y0 - 29); }
   // góc trên phải: tỉ số
   const tx = CW - 250;
-  rr(tx, 10, 240, 56, 10, '#0f1324dd', '#3b4a8a');
+  rr(tx, 10, 240, 56, 10, '#010a13dd', '#785a28');
   ctx.textAlign = 'center'; ctx.font = 'bold 20px sans-serif'; ctx.fillStyle = TEAMC[0]; ctx.fillText(score[0], tx + 70, 30); ctx.fillStyle = '#fff'; ctx.fillText('⚔', tx + 100, 30); ctx.fillStyle = TEAMC[1]; ctx.fillText(score[1], tx + 130, 30);
   ctx.fillStyle = '#ced4da'; ctx.font = 'bold 15px sans-serif'; ctx.fillText(fmtT(T), tx + 200, 30);
   ctx.font = '12px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(`KDA ${h.k}/${h.d}/${h.a}  ·  Lính ${h.cs}  ·  ${muted ? '🔇' : '🔊'}  ·  📷 ${cam.lock ? 'khóa' : 'tự do'}`, tx + 120, 52);
@@ -3354,9 +3548,9 @@ function drawHUD() {
   { const act = [];
     for (const k of ['red', 'blue']) { const b = h.buffs.find(b => b.k === k && b.t > T); if (b) act.push([BUFF_INFO[k].ic, b.t - T, BUFF_INFO[k].color, `${BUFF_INFO[k].n}\n${BUFF_INFO[k].d}`]); }
     const dr = h.buffs.find(b => b.k === 'dmg' && b.v >= .2 && b.t > T); if (dr) act.push(['🐲', dr.t - T, '#ffa94d', 'Sức mạnh Long Thạch\n+20% sát thương']);
-    act.forEach(([ic, left, col, tip], i) => { const x = x0 + 112 + i * 40, y = y0 - 38; rr(x, y, 34, 30, 7, '#0f1324ee', col); ctx.font = `16px ${EMO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText(ic, x + 17, y + 12); ctx.font = 'bold 9px sans-serif'; ctx.fillText(Math.ceil(left) + 's', x + 17, y + 25); hudRects.push({ x, y, w: 34, h: 30, tip: () => tip }); }); }
+    act.forEach(([ic, left, col, tip], i) => { const x = x0 + 112 + i * 40, y = y0 - 38; rr(x, y, 34, 30, 7, '#010a13ee', col); ctx.font = `16px ${EMO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText(ic, x + 17, y + 12); ctx.font = 'bold 9px sans-serif'; ctx.fillText(Math.ceil(left) + 's', x + 17, y + 25); hudRects.push({ x, y, w: 34, h: 30, tip: () => tip }); }); }
   // nút lệnh đội
-  { const bx2 = x0 + PW - 118, by2 = y0 - 34; rr(bx2, by2, 114, 28, 8, chatOpen ? '#ffd43b33' : '#0f1324ee', '#ffd43b'); ctx.font = `bold 12px ${EMO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffd43b'; ctx.fillText('📣 Lệnh đội ( ` )', bx2 + 57, by2 + 14);
+  { const bx2 = x0 + PW - 118, by2 = y0 - 34; rr(bx2, by2, 114, 28, 8, chatOpen ? '#ffd43b33' : '#010a13ee', '#ffd43b'); ctx.font = `bold 12px ${EMO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffd43b'; ctx.fillText('📣 Lệnh đội ( ` )', bx2 + 57, by2 + 14);
     hudRects.push({ x: bx2, y: by2, w: 114, h: 28, click: () => chatOpen ? closeChat() : openChat(), tip: () => 'Chat chiến thuật: ra lệnh cho đồng đội máy\nChuột trái / phím ping = ping tập trung / đánh mục tiêu (G dùng được trên bản đồ nhỏ) · Ctrl + chuột trái = ping nguy hiểm · ping vào rồng = cả đội đánh rồng' }); }
   // lệnh đội đang chạy
   { const tc = teamCmd[player.team]; if (tc && CMD_NAME[tc.type]) { const txt = `📣 ${CMD_NAME[tc.type](tc.lane)} · ${Math.ceil(tc.until - T)}s`; ctx.font = `bold 13px ${EMO}`; const w = ctx.measureText(txt).width + 26; rr(CW / 2 - w / 2, 124, w, 26, 8, '#000b', '#ffd43b'); ctx.fillStyle = '#ffd43b'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, CW / 2, 137); } }
@@ -3857,7 +4051,7 @@ function renderRankBar() {
     (cfg.queue === 'rank' ? `<span class="note">Trận xếp hạng: 5 đấu 5 Đấu Trường, có Cấm/Chọn tướng, máy chơi theo hạng của bạn (${{ easy: 'Dễ', normal: 'Thường', hard: 'Khó' }[rankDiff(r.lp)]}). Thắng +25 điểm, thua −18 điểm, bỏ trận tính thua.</span>` : '');
   document.querySelectorAll('.normalOnly').forEach(el => el.style.display = cfg.queue === 'rank' ? 'none' : '');
   document.querySelectorAll('.rankOnly').forEach(el => el.style.display = cfg.queue === 'rank' ? '' : 'none'); renderRankRole();
-  $('#btnGo').textContent = cfg.queue === 'rank' ? '🏆 TÌM TRẬN XẾP HẠNG' : '⚔️ VÀO TRẬN';
+  $('#btnGo').innerHTML = 'CHƠI<small>' + (cfg.queue === 'rank' ? 'XẾP HẠNG' : 'ĐẤU THƯỜNG') + '</small>'; try { clientRefresh(); } catch (e) {}
 }
 // kết quả xếp hạng: trả về dòng mô tả
 function perfScore(h) {
@@ -4343,6 +4537,42 @@ setInterval(bgExtra, 100);
 $('#btnGo').onclick = () => queueStart();
 $('#dfLock').onclick = () => DF && DF.done ? dfGo() : dfLock(false);
 $('#dfCancel').onclick = () => { if (DF) DF.dueFn = null; DF = null; $('#draft').classList.remove('on'); $('#menu').classList.add('on'); };
+
+/* ---------- Client sảnh: tab, hồ sơ, banner chế độ, thẻ tướng ---------- */
+function clientTab(t) {
+  document.querySelectorAll('#cNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  document.querySelectorAll('.cTab').forEach(s => s.classList.toggle('on', s.dataset.tab === t));
+  $('#menu').scrollTop = 0; clientRefresh();
+}
+document.querySelectorAll('#cNav button').forEach(b => b.onclick = () => clientTab(b.dataset.tab));
+$('#cChChange').onclick = () => clientTab('heroes');
+$('#cProf').onclick = () => clientTab('home');
+$('#cOpenKeys').onclick = () => $('#btnKeys').click();
+$('#cOpenMusic').onclick = e => { e.stopPropagation(); $('#musPanel').classList.add('on'); musUi(); };
+function clientRefresh() {
+  const h = HERO_BY[cfg.hero], r = loadRank(), ri = rankInfo(r.lp), nm = ($('#pName').value || '').trim() || 'Người chơi';
+  $('#cAva').textContent = h ? h.icon : '⚔️'; $('#cName').textContent = nm;
+  $('#cRank').textContent = ri.icon + ' ' + ri.name; $('#cRank').style.color = ri.color;
+  if (h) {
+    $('#cSplash').textContent = h.icon; $('#cChName').textContent = h.name;
+    $('#cChRole').textContent = `${h.role} · ${h.range > 60 ? 'đánh xa' : 'cận chiến'}`;
+    $('#cChamp').style.setProperty('--rc', (ROLE_COLOR[h.role] || '#0c4a5a') + '55');
+    $('#cChSk').innerHTML = h.skills.map((s, i) => `<span title="${s.n}">${s.ic}<i>${'QWER'[i]}</i></span>`).join('');
+  }
+  const rank = cfg.queue === 'rank', aram = !rank && cfg.map === 'aram';
+  $('#cBanner').className = 'cBanner' + (rank ? ' rank' : aram ? ' aram' : '');
+  $('#cBnTitle').textContent = rank ? 'Xếp hạng' : aram ? 'ARAM · Cầu Băng' : 'Đấu thường';
+  $('#cBnArt').textContent = rank ? ri.icon : aram ? '❄️' : '🌲';
+  $('#cBnSub').textContent = rank ? `5 đấu 5 · Cấm 3 – Chọn 5 mỗi phe · Hạng hiện tại: ${ri.name}`
+    : aram ? `${cfg.mode} đấu ${cfg.mode} · một đường duy nhất, cấp 15 và đủ đồ ngay từ đầu`
+    : `${cfg.mode} đấu ${cfg.mode} · 3 đường, rừng, rồng · máy ${{ easy: 'Dễ', normal: 'Thường', hard: 'Khó' }[cfg.diff] || ''}`;
+  const n = r.w + r.l;
+  $('#cStats').innerHTML = `<div class="cRk" style="color:${ri.color}">${ri.full}</div><div><b>${r.w}</b><small>Thắng</small></div><div><b>${r.l}</b><small>Thua</small></div><div><b>${n ? Math.round(r.w / n * 100) : 0}%</b><small>Tỉ lệ</small></div>`;
+}
+setInterval(() => { if ($('#menu').classList.contains('on')) clientRefresh(); }, 600);
+if (!heroOpen) setHeroOpen(true);
+clientRefresh();
+
 seg('segQueue', 'queue', String); document.querySelectorAll('#segQueue button').forEach(b => b.addEventListener('click', renderRankBar)); renderRankBar();
 
 function toggleShop(force) { if (isAram() && force !== false) { if (player) floatTxt(player.x, player.y - player.r - 44, 'ARAM: đã đủ đồ', '#ced4da'); $('#shop').classList.remove('on'); return; } return toggleShop0(force); }
