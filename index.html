@@ -362,6 +362,15 @@
   .dfSlot.act { border-color: var(--gold); box-shadow: 0 0 12px #c8aa6e66; }
   #chatMenu { border-radius: 0; border: 1px solid var(--gold); background: #010a13f2; } #chatMenu .cmHd { color: var(--gold); } #cmList button { border-radius: 0; }
   #pause .box .row .btn { min-width: 220px; }
+  #skTip { position: fixed; z-index: 60; display: none; pointer-events: none; background: linear-gradient(#0a1428f7, #010a13f7); border: 1px solid var(--gold); box-shadow: 0 0 0 3px #010a13, 0 0 0 4px var(--gold-dd), 0 12px 40px #000c; padding: 10px 12px; color: var(--gold-l); font-size: 13px; line-height: 1.5; }
+  #skTip.on { display: block; }
+  #skTip .stHd { font-size: 15px; display: flex; gap: 8px; align-items: baseline; border-bottom: 1px solid var(--gold-dd); padding-bottom: 5px; margin-bottom: 6px; }
+  #skTip .stHd span { margin-left: auto; font-size: 11px; color: var(--gold); letter-spacing: 1px; }
+  #skTip .stMeta { font-size: 12px; color: var(--grey); } #skTip .stHow { margin: 6px 0; color: var(--teal-l); }
+  #skTip .stBody { color: #e9e4d4; } #skTip .up { color: #ffd43b; } #skTip .stNote { margin-top: 6px; font-size: 11px; color: var(--grey); }
+  [data-sk] { cursor: help; } .hiBody .sk span[data-sk]:hover, .hiBody .pas:hover { color: #fff; text-shadow: 0 0 8px var(--gold); }
+  .skHint { font-size: 11px; color: var(--grey); } .cChSk span.pasIc { border-radius: 50%; }
+
   .client .help .dragHelp { grid-column: 1 / -1; } .dragTbl { margin-top: 8px; font-size: 13px; } .dragTbl td, .dragTbl th { padding: 5px 8px; }
 </style>
 </head>
@@ -1766,6 +1775,7 @@ function recalc(h) {
   h.ls = sum('ls'); h.cdrItem = sum('cdr'); h.cdr = h.cdrItem + .015 * L; h.crit = Math.min(.6, sum('crit') + (d.crit || 0)); h.thorns = sum('thorns'); h.spark = sum('spark'); h.guard = sum('guard'); h.rot = sum('rot');
   if (oldHp) { h.hp = Math.min(h.maxHp, h.hp + Math.max(0, h.maxHp - oldHp)); h.mp = Math.min(h.maxMp, h.mp + Math.max(0, h.maxMp - oldMp)); }
 }
+const MAX_LV = 15;
 const xpNeed = l => 180 + 100 * l;
 // giảm hồi chiêu: 1.5% mỗi cấp + trang bị + bùa xanh, tối đa 45%
 const cdrOf = h => Math.min(.45, (h.cdr || 0) + buffSum(h, 'cdr'));
@@ -3536,7 +3546,7 @@ function drawHUD() {
     const x = x0 + 112 + i * 60, y = y0 + 10;
     const locked = s.ult && h.lvl < 6;
     cdBox(x, y, 52, s.ic, keys[i], h.cds[i], s.cd * (1 - cdrOf(h)), !locked && h.mp >= s.mana, locked ? 'Cấp 6' : s.mana + ' NL');
-    hudRects.push({ x, y, w: 52, h: 52, tip: () => `${s.n} (${keys[i]})${s.ult ? ' — chiêu cuối' : ''}\n${s.d(h)}\nHồi chiêu ${Math.round(s.cd * (1 - cdrOf(h)))}s (giảm ${Math.round(cdrOf(h) * 100)}%)${s.mana ? ' · ' + s.mana + ' năng lượng' : ''}` });
+    hudRects.push({ x, y, w: 52, h: 52, tip: () => `${s.n} (${keys[i]})${s.ult ? ' — chiêu cuối' : ''}\n${skHow(s)}\n${s.d(h)}\nHồi chiêu ${Math.round(s.cd * (1 - cdrOf(h)))}s (giảm ${Math.round(cdrOf(h) * 100)}%)${s.mana ? ' · ' + s.mana + ' năng lượng' : ''}` });
   });
   [kbKey('d'), kbKey('f')].forEach((k, i) => {
     const x = x0 + 360 + i * 46, y = y0 + 16;
@@ -3900,8 +3910,8 @@ function buildMenu() {
     $('#heroInfo').innerHTML = `<div class="hiTop" style="--rc:${ROLE_COLOR[h.role]}"><span class="i">${h.icon}</span><div><b>${h.name}</b> <span class="role" style="color:${ROLE_COLOR[h.role]}">${h.role} · ${h.range > 60 ? 'đánh xa' : 'cận chiến'} · ${LANE_SHORT[MAIN_ROLE[h.id]]}</span>
       <span class="stats"><span title="Máu">❤️ ${bar(h.hp + h.hpG * 10, 1800)}</span><span title="Sát thương">⚔️ ${bar(h.atk + h.atkG * 10, 110)}</span></span><div class="lore">${h.lore}</div></div>
       ${heroOpen ? '' : '<button class="togBtn hiChange">🔄 Đổi tướng</button>'}</div>
-      <div class="hiBody">${h.pas ? `<div class="pas">${h.pas.ic} <b>Nội tại: ${h.pas.n}</b> — ${h.pas.d({ lvl: 1 })}</div>` : ''}
-      <div class="sk">${h.skills.map((s, i) => `<span><b>${'QWER'[i]}</b> ${s.ic} ${s.n}</span>`).join('')}</div>
+      <div class="hiBody">${h.pas ? `<div class="pas" data-sk="${h.id}:-1">${h.pas.ic} <b>Nội tại: ${h.pas.n}</b> — ${h.pas.d({ lvl: 1 })}</div>` : ''}
+      <div class="sk">${h.skills.map((s, i) => `<span data-sk="${h.id}:${i}"><b>${'QWER'[i]}</b> ${s.ic} ${s.n}</span>`).join('')}<span class="skHint">↖ rê chuột vào chiêu để xem cách hoạt động</span></div>
       <div class="bd" title="${h.build.map(id => ITEMS[id].n).join(' › ')}">🛒 ${h.build.map(id => `${ITEMS[id].i} ${ITEMS[id].n}`).join(' › ')}</div></div>`; }
   if (false) $('#heroList').innerHTML = HEROES.map(h => `<div class="hcard${h.id === cfg.hero ? ' sel' : ''}" data-id="${h.id}" style="--rc:${ROLE_COLOR[h.role]}">
     ${NEW_HEROES.includes(h.id) ? '<span class="new">MỚI</span>' : ''}<div class="ic">${h.icon}</div><b>${h.name}</b><div class="role" style="color:${ROLE_COLOR[h.role]}">${h.role} · ${h.range > 60 ? 'đánh xa' : 'cận chiến'} · ${{ top: 'Trên', jungle: 'Rừng', mid: 'Giữa', carry: 'Xạ thủ', support: 'Hỗ trợ' }[MAIN_ROLE[h.id]]}</div>
@@ -4577,6 +4587,42 @@ $('#btnGo').onclick = () => queueStart();
 $('#dfLock').onclick = () => DF && DF.done ? dfGo() : dfLock(false);
 $('#dfCancel').onclick = () => { if (DF) DF.dueFn = null; DF = null; $('#draft').classList.remove('on'); $('#menu').classList.add('on'); };
 
+
+/* ---------- Giải thích chiêu khi rê chuột ---------- */
+function mockHero(def, lvl) { const m = { id: -1, kind: 'hero', def, lvl, items: [], buffs: [], team: 0, x: 0, y: 0, r: 20, hp: 1, mp: 1, maxHp: 1, maxMp: 1, shield: 0, cds: [0, 0, 0, 0] }; try { recalc(m); m.hp = m.maxHp; m.mp = m.maxMp; } catch (e) {} return m; }
+function skHow(s) {
+  const r = s.range ? ` (tầm ${s.range})` : '';
+  const how = s.shape === 'line' ? `🎯 Định hướng: tung theo đường thẳng về phía con trỏ${r}.`
+    : s.shape === 'circle' ? `⭕ Chọn vùng: tác động vùng tròn bán kính ${s.rad} tại vị trí con trỏ${r}.`
+    : s.shape === 'ally' ? `💚 Chọn đồng minh gần con trỏ${r} (không có thì dùng lên bản thân).`
+    : s.rad ? `🌀 Quanh bản thân: tác động mọi kẻ địch trong bán kính ${s.rad}.` : '✨ Tự cường hóa: dùng ngay lên bản thân.';
+  const extra = s.ai === 'escape' ? ' Dùng được để chạy thoát hoặc áp sát.' : s.ai === 'shield' ? ' Dùng để bảo vệ.' : '';
+  return how + extra;
+}
+// so 2 bản mô tả (thấp / cao) và gộp số thành "a → b"
+function skRange(fn, lo, hi) {
+  let a = '', b = ''; try { a = fn(lo); b = fn(hi); } catch (e) { return a || ''; }
+  const re = /\d+(?:[.,]\d+)?/g, na = a.match(re) || [], nb = b.match(re) || [];
+  if (na.length !== nb.length) return a;
+  let i = 0; return a.replace(re, m => { const o = nb[i++]; return o !== m ? `<b class="up">${m} → ${o}</b>` : m; });
+}
+function skTipHtml(hid, i) {
+  const d = HERO_BY[hid]; if (!d) return '';
+  if (i < 0) { const p = d.pas; return `<div class="stHd">${p.ic} <b>${p.n}</b> <span>Nội tại</span></div><div class="stBody">${skRange(l => p.d({ lvl: l }), 1, MAX_LV)}</div><div class="stNote">Nội tại luôn có hiệu lực, không cần bấm. Số in đậm: cấp 1 → cấp ${MAX_LV}.</div>`; }
+  const s = d.skills[i], lo = mockHero(d, 1), hi = mockHero(d, MAX_LV);
+  return `<div class="stHd">${s.ic} <b>${s.n}</b> <span>${'QWER'[i]}${s.ult ? ' · Chiêu cuối (mở ở cấp 6)' : ''}</span></div>
+    <div class="stMeta">⏱️ Hồi chiêu ${s.cd}s${s.mana ? ` · 💧 ${s.mana} năng lượng` : ''}${s.range ? ` · 📏 Tầm ${s.range}` : ''}</div>
+    <div class="stHow">${skHow(s)}</div>
+    <div class="stBody">${skRange(l => s.d(l === 1 ? lo : hi), 1, 2)}</div>
+    <div class="stNote">Số in đậm: lúc cấp 1 → cấp ${MAX_LV} (chưa tính trang bị). Giữ phím để ngắm, thả để tung; chuột trái hoặc Esc để hủy.</div>`;
+}
+{ const tip = document.createElement('div'); tip.id = 'skTip'; document.body.appendChild(tip);
+  document.addEventListener('mouseover', e => { const el = e.target.closest('[data-sk]'); if (!el) { tip.classList.remove('on'); return; }
+    const [hid, i] = el.dataset.sk.split(':'); tip.innerHTML = skTipHtml(hid, +i); tip.classList.add('on');
+    const r = el.getBoundingClientRect(), tw = Math.min(360, innerWidth - 16); tip.style.width = tw + 'px';
+    const th = tip.offsetHeight; let x = r.left + r.width / 2 - tw / 2, y = r.bottom + 8; if (y + th > innerHeight - 8) y = r.top - th - 8;
+    tip.style.left = Math.max(8, Math.min(innerWidth - tw - 8, x)) + 'px'; tip.style.top = Math.max(8, y) + 'px'; });
+}
 /* ---------- Client sảnh: tab, hồ sơ, banner chế độ, thẻ tướng ---------- */
 function clientTab(t) {
   document.querySelectorAll('#cNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
@@ -4596,7 +4642,7 @@ function clientRefresh() {
     $('#cSplash').textContent = h.icon; $('#cChName').textContent = h.name;
     $('#cChRole').textContent = `${h.role} · ${h.range > 60 ? 'đánh xa' : 'cận chiến'}`;
     $('#cChamp').style.setProperty('--rc', (ROLE_COLOR[h.role] || '#0c4a5a') + '55');
-    $('#cChSk').innerHTML = h.skills.map((s, i) => `<span title="${s.n}">${s.ic}<i>${'QWER'[i]}</i></span>`).join('');
+    $('#cChSk').innerHTML = (h.pas ? `<span data-sk="${h.id}:-1" class="pasIc">${h.pas.ic}<i>NT</i></span>` : '') + h.skills.map((s, i) => `<span data-sk="${h.id}:${i}">${s.ic}<i>${'QWER'[i]}</i></span>`).join('');
   }
   const rank = cfg.queue === 'rank', aram = !rank && cfg.map === 'aram';
   $('#cBanner').className = 'cBanner' + (rank ? ' rank' : aram ? ' aram' : '');
